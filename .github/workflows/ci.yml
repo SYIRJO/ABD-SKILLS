@@ -1,0 +1,31 @@
+name: Verify ABD-SKILLS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run skill suite verification
+        run: node scripts/verify-skills.mjs
+      - name: Verify Python router parity
+        run: |
+          python skills/abd-helper/scripts/abd_helper.py --root skills --only-root --json "multi-tenant rls isolation"
+      - name: Run full abd-publish validator tests on Linux
+        if: runner.os == 'Linux'
+        run: |
+          node --test skills/abd-publish/validate-coverage-ledger.test.cjs skills/abd-publish/validate-findings.test.cjs

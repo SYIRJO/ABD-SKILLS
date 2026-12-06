@@ -1,0 +1,26 @@
+{
+  "name": "abd-skills-marketplace",
+  "owner": {
+    "name": "SYIRJO"
+  },
+  "metadata": {
+    "description": "ABD production skills collection compatible with Claude Code, OpenCode, and Antigravity.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "abd-skills",
+      "source": "./",
+      "description": "Complete ABD skills bundle: abd-helper, abd-publish, abd-seo, abd-tenants, and abd-test.",
+      "version": "1.0.0",
+      "category": "development",
+      "keywords": [
+        "routing",
+        "security",
+        "seo",
+        "multi-tenant",
+        "testing"
+      ]
+    }
+  ]
+}

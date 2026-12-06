@@ -1,0 +1,21 @@
+{
+  "name": "abd-skills",
+  "version": "1.0.0",
+  "description": "Production-ready engineering skills for Claude Code, OpenCode, and Antigravity: task routing, pre-publish security auditing, SEO/GEO optimization, multi-tenant SaaS architecture, and QA/load testing.",
+  "author": {
+    "name": "SYIRJO"
+  },
+  "repository": "https://github.com/SYIRJO/ABD-SKILLS",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "claude-code",
+    "opencode",
+    "antigravity",
+    "security-audit",
+    "seo",
+    "multi-tenant",
+    "testing",
+    "routing"
+  ]
+}
