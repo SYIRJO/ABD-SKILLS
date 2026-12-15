@@ -5,17 +5,19 @@
   },
   "metadata": {
     "description": "ABD production skills collection compatible with Claude Code, OpenCode, and Antigravity.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "plugins": [
     {
       "name": "abd-skills",
       "source": "./",
-      "description": "Complete ABD skills bundle: abd-helper, abd-publish, abd-seo, abd-tenants, and abd-test.",
-      "version": "1.0.0",
+      "description": "Complete ABD skills bundle: abd-helper, abd-design, abd-publish, abd-seo, abd-tenants, and abd-test.",
+      "version": "1.1.0",
       "category": "development",
       "keywords": [
         "routing",
+        "system-design",
+        "erp",
         "security",
         "seo",
         "multi-tenant",

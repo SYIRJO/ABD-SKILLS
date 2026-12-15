@@ -76,8 +76,8 @@ function walkFiles(dir, out = []) {
 
 function checkSkills() {
   const dirs = fs.readdirSync(SKILLS_ROOT, { withFileTypes: true }).filter((d) => d.isDirectory());
-  if (dirs.length !== 5) {
-    fail(`Expected 5 skills in ${SKILLS_ROOT}, found ${dirs.length}`);
+  if (dirs.length !== 6) {
+    fail(`Expected 6 skills in ${SKILLS_ROOT}, found ${dirs.length}`);
   }
 
   for (const dir of dirs) {
@@ -166,6 +166,7 @@ function checkRouter() {
   ok('abd_helper.node.js syntax check');
 
   const queries = [
+    ['erp system design blueprint with modular monolith, double-entry general ledger, and transactional outbox', 'abd-design'],
     ['run a pre-launch security and owasp audit', 'abd-publish'],
     ['audit technical seo, core web vitals, and json-ld schema', 'abd-seo'],
     ['design multi-tenant saas row level security isolation', 'abd-tenants'],

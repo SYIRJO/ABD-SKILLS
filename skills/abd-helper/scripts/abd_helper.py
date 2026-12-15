@@ -212,6 +212,14 @@ INTENTS = [
         ["test", "abd"],
         2.4,
     ),
+    (
+        ["system design", "software architecture", "architecture review", "architecture audit",
+         "erp", "modular monolith", "bounded context", "bounded contexts", "double entry",
+         "general ledger", "inventory ledger", "transactional outbox", "outbox pattern",
+         "saga pattern", "cqrs", "capacity planning", "fiscal period"],
+        ["design", "abd"],
+        2.6,
+    ),
 ]
 
 CONFIDENCE_HIGH = 0.60
@@ -268,6 +276,13 @@ NAME_BOOSTS = [
         ["pre launch", "production readiness", "go live", "publish", "owasp"],
         ["publish"],
         4.0,
+    ),
+    (
+        ["system design", "erp", "modular monolith", "bounded context", "bounded contexts",
+         "double entry", "general ledger", "inventory ledger", "transactional outbox",
+         "outbox pattern", "saga pattern", "cqrs", "architecture audit", "architecture plan"],
+        ["design"],
+        6.0,
     ),
 ]
 
@@ -344,6 +359,15 @@ def apply_gate(name, task_tokens, task_norm, total):
         return total * 0.20, "caveman-skill-without-caveman-task"
     if lowered.startswith("ponytail") and "ponytail" not in task_tokens:
         return total * 0.20, "ponytail-skill-without-ponytail-task"
+    if lowered == "abd-design":
+        visual_ui_terms = frozenset(
+            "ui ux css tailwind wcag a11y accessibility animation gsap typography palette landing pixel figma".split()
+        )
+        sys_arch_terms = frozenset(
+            "system architecture erp monolith microservice microservices ledger outbox saga cqrs bounded backend database schema concurrency nfr capacity inventory accounting fiscal".split()
+        )
+        if (task_tokens & visual_ui_terms) and not (task_tokens & sys_arch_terms):
+            return total * 0.20, "system-design-skill-on-visual-ui-task"
     return total, None
 
 

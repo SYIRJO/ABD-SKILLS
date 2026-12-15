@@ -1,7 +1,7 @@
 {
   "name": "abd-skills",
-  "version": "1.0.0",
-  "description": "Production-ready engineering skills for Claude Code, OpenCode, and Antigravity: task routing, pre-publish security auditing, SEO/GEO optimization, multi-tenant SaaS architecture, and QA/load testing.",
+  "version": "1.1.0",
+  "description": "Production-ready engineering skills for Claude Code, OpenCode, and Antigravity: task routing, enterprise & ERP system design, pre-publish security auditing, SEO/GEO optimization, multi-tenant SaaS architecture, and QA/load testing.",
   "author": {
     "name": "SYIRJO"
   },
@@ -12,6 +12,9 @@
     "claude-code",
     "opencode",
     "antigravity",
+    "system-design",
+    "erp",
+    "architecture",
     "security-audit",
     "seo",
     "multi-tenant",

@@ -173,6 +173,16 @@ const INTENTS = [
     ['test', 'abd'],
     2.4,
   ],
+  [
+    [
+      'system design', 'software architecture', 'architecture review', 'architecture audit',
+      'erp', 'modular monolith', 'bounded context', 'bounded contexts', 'double entry',
+      'general ledger', 'inventory ledger', 'transactional outbox', 'outbox pattern',
+      'saga pattern', 'cqrs', 'capacity planning', 'fiscal period',
+    ],
+    ['design', 'abd'],
+    2.6,
+  ],
 ];
 
 const CONFIDENCE_HIGH = 0.60;
@@ -219,6 +229,15 @@ const NAME_BOOSTS = [
     ['pre launch', 'production readiness', 'go live', 'publish', 'owasp'],
     ['publish'],
     4.0,
+  ],
+  [
+    [
+      'system design', 'erp', 'modular monolith', 'bounded context', 'bounded contexts',
+      'double entry', 'general ledger', 'inventory ledger', 'transactional outbox',
+      'outbox pattern', 'saga pattern', 'cqrs', 'architecture audit', 'architecture plan',
+    ],
+    ['design'],
+    6.0,
   ],
 ];
 
@@ -488,6 +507,15 @@ function applyGate(name, taskTokens, taskNorm, total) {
   }
   if (lowered.startsWith('ponytail') && !taskTokens.has('ponytail')) {
     return [total * 0.20, 'ponytail-skill-without-ponytail-task'];
+  }
+  if (lowered === 'abd-design') {
+    const VISUAL_UI_TERMS = new Set('ui ux css tailwind wcag a11y accessibility animation gsap typography palette landing pixel figma'.split(/\s+/));
+    const SYS_ARCH_TERMS = new Set('system architecture erp monolith microservice microservices ledger outbox saga cqrs bounded backend database schema concurrency nfr capacity inventory accounting fiscal'.split(/\s+/));
+    const hasVisual = [...taskTokens].some((t) => VISUAL_UI_TERMS.has(t));
+    const hasSysArch = [...taskTokens].some((t) => SYS_ARCH_TERMS.has(t));
+    if (hasVisual && !hasSysArch) {
+      return [total * 0.20, 'system-design-skill-on-visual-ui-task'];
+    }
   }
   return [total, null];
 }

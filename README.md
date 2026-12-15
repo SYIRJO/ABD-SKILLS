@@ -6,6 +6,7 @@ A production-ready collection of Agent Skills designed to work identically acros
 
 | Skill | Purpose | Key Capabilities |
 |---|---|---|
+| [`abd-design`](skills/abd-design/SKILL.md) | Enterprise & ERP System Design | Greenfield 8-phase architecture blueprints, 15-point codebase architecture audit & Strangler/Expand-Contract refactoring, Modular Monolith/DDD boundaries, Double-Entry & Inventory ledgers, `Draft -> Posted -> Reversed` lifecycles, Fiscal locks, Outbox/Sagas/CQRS, and ADRs |
 | [`abd-helper`](skills/abd-helper/SKILL.md) | Intelligent Skill Router | Zero-dependency Node.js 18+ and Python 3 routers that scan Claude Code, OpenCode, and Antigravity skill roots and route tasks via IDF + intent scoring |
 | [`abd-publish`](skills/abd-publish/SKILL.md) | Pre-Publish Security & Production Gate | Full-stack OWASP/auth/secrets/supply-chain/runtime security audits, Fast-Gate release checks, and JSON/ledger validators |
 | [`abd-seo`](skills/abd-seo/SKILL.md) | Technical SEO, CWV & GEO Playbook | Core Web Vitals optimization, programmatic SEO, JSON-LD structured data, and AI Search / LLM visibility readiness |
@@ -67,7 +68,7 @@ It validates:
 1. Agent Skills YAML frontmatter rules (`^[a-z0-9]+(-[a-z0-9]+)*$`, matching directory names, description lengths `1..1024`).
 2. Claude Code `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` schemas.
 3. Relative Markdown links and absence of hardcoded machine/workspace paths.
-4. `abd-helper` routing accuracy across all 4 specialist `abd-*` skills.
+4. `abd-helper` routing accuracy across all 5 specialist `abd-*` skills.
 5. `abd-publish` automated validator tests.
 
 On POSIX (Linux/macOS), you can also run the full OS symlink/`O_NOFOLLOW` CLI suite for `abd-publish`:

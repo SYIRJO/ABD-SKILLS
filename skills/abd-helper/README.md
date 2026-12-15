@@ -48,6 +48,7 @@ python3 ~/.claude/skills/abd-helper/scripts/abd_helper.py --explain "multi-tenan
 
 ## Examples
 
+- `abd-helper "erp system design modular monolith and double-entry ledger"` -> `abd-design`
 - `abd-helper "seo core web vitals and schema audit"` -> `abd-seo`
 - `abd-helper "load testing strategy with k6"` -> `abd-test`
 - `abd-helper "pre-launch security and secrets gate"` -> `abd-publish`

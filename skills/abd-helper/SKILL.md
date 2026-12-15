@@ -81,6 +81,7 @@ If neither Node.js nor Python is installed, classify the task manually:
 
 | Signal in request | Skill to load |
 |---|---|
+| System design blueprint, ERP architecture, modular monolith, double-entry/inventory ledger, outbox/saga/CQRS | `abd-design` |
 | Pre-launch audit, OWASP security gate, secrets scan, go-live check | `abd-publish` |
 | SEO audit, Core Web Vitals, JSON-LD schema, GEO / AI search readiness | `abd-seo` |
 | Multi-tenant SaaS architecture, RLS isolation, tenant billing/lifecycle | `abd-tenants` |
