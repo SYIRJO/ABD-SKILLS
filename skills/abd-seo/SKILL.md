@@ -1,6 +1,6 @@
 ---
 name: abd-seo
-description: "Full-spectrum SEO, Technical SEO, Core Web Vitals, Programmatic SEO (pSEO), Schema Markup, and AI Search / GEO / Agent-Readiness (AEO) engineering playbook. Use whenever the user asks about ABD-SEO, SEO audits, launch readiness (sitemap.xml, robots.txt, Google Search Console, canonicals, noindex, HTTPS), Core Web Vitals (LCP, INP, CLS, Speculation Rules), fixing dropped traffic or slow pages, ranking higher on Google/Bing/Brave, getting cited in AI Overviews / ChatGPT / Perplexity / Claude, llms.txt, /pricing.md, Schema.org deprecations, hreflang, or developer SEO hacks—even if they don't name 'SEO' explicitly."
+description: "Full-spectrum SEO, Technical SEO, Core Web Vitals, Programmatic SEO (pSEO), Schema Markup, and AI Search / GEO / Agent-Readiness (AEO) engineering playbook. Use whenever the user asks about ABD-SEO, SEO audits, launch readiness (sitemap.xml, robots.txt, Google Search Console, canonicals, noindex, HTTPS), Core Web Vitals (LCP, INP, CLS, Speculation Rules), fixing dropped traffic or slow pages, ranking higher on Google/Bing/Brave, getting cited in AI Overviews / ChatGPT / Perplexity / Claude, llms.txt, /pricing.md, Schema.org deprecations, hreflang, E-E-A-T and content quality, content briefs, keyword clustering, SXO / search-intent mismatch, e-commerce product-page SEO, image SEO, backlink audits and disavow, SEO drift monitoring, or developer SEO hacks—even if they don't name 'SEO' explicitly."
 ---
 
 # ABD-SEO
@@ -25,6 +25,11 @@ Pick the mode matching the user's request (or run `audit` when broadly asked to 
 | **`hacks`** | Growth, quick wins, pSEO, CTR | Speculation Rules API, Pos 8–20 push, Content Pruning (4 R's), Information Gain, Hub-and-Spoke internal links, pSEO uniqueness gates | [technical-cwv-hacks.md](references/technical-cwv-hacks.md), [growth-schema-and-content-hacks.md](references/growth-schema-and-content-hacks.md) |
 | **`geo`** | AI citations, ChatGPT/Perplexity/AIO | Index presence across Google/Bing/Brave, Discovery vs. Training `robots.txt`, extractable passages, `/llms.txt`, `/pricing.md`, AgentReady (`AR-*`), Digital PR | [geo-agent-readiness.md](references/geo-agent-readiness.md) |
 | **`schema`** | Structured data & rich results | Valid vs. 2025–2026 retired rich results (`FAQPage` retired May 2026, `HowTo`, etc.), JSON-LD templates, GBP/NAP + `hreflang` | [growth-schema-and-content-hacks.md](references/growth-schema-and-content-hacks.md) |
+
+| **`content`** | E-E-A-T review, content briefs, topic clusters, search-intent (SXO) mismatch | Page-type vs SERP consensus, SERP-overlap clustering (7-10 shared URLs = merge), brief workflow, content floors, doorway guardrails | [content-commerce-links-monitoring.md](references/content-commerce-links-monitoring.md) |
+| **`commerce`** | Stores, product/category pages, image SEO | Product page checklist, `Product`/`Offer` schema sync, out-of-stock handling, image format/size/loading rules (judge served format, not extension) | [content-commerce-links-monitoring.md](references/content-commerce-links-monitoring.md) |
+| **`links`** | Backlink profile / toxic-link / disavow question | Toxic-link signals, anchor-mix benchmarks, velocity red flags, when NOT to disavow | [content-commerce-links-monitoring.md](references/content-commerce-links-monitoring.md) |
+| **`drift`** | "Did the deploy break SEO?", pre/post release checks | Baseline snapshot + diff of status, title, canonical, robots, headings, JSON-LD, CWV with CRITICAL/WARNING/INFO severity | [content-commerce-links-monitoring.md](references/content-commerce-links-monitoring.md) |
 
 ---
 
@@ -72,6 +77,10 @@ Consult the linked reference files for implementation code and checklists:
 10. **Agent-Readable + Actionable Layer (`AgentReady` + `/pricing.md` + `WebMCP`):** Pass `AR-FIND-01` / `AR-READ-01` / `AR-READ-02`, ship plain `/pricing.md` + `/llms.txt`, optional `Accept: text/markdown` negotiation, and verify `/cart`/`/checkout` return `200` to user-triggered agent UAs -> [geo-agent-readiness.md](references/geo-agent-readiness.md).
 11. **Entity Consensus & Unlinked Brand Mentions (Digital PR):** Align brand descriptions identically across website About page, GBP, reviews, Wikipedia/Wikidata, LinkedIn, and press—AI shortlist recommendations depend heavily on off-site consensus, not self-promotional listicles -> [geo-agent-readiness.md](references/geo-agent-readiness.md).
 12. **Multilingual / RTL (`hreflang` + `x-default`) & Local Pack Sync:** Enforce symmetric bidirectional `hreflang` pairs + `x-default`, plus character-exact NAP parity between Google Business Profile and `LocalBusiness` JSON-LD -> [growth-schema-and-content-hacks.md](references/growth-schema-and-content-hacks.md).
+
+13. **SXO Page-Type Match:** Before polishing a page, compare its type (blog, product, comparison, tool, local) with the SERP consensus for the keyword; a blog post can never outrank a SERP of product pages -> [content-commerce-links-monitoring.md](references/content-commerce-links-monitoring.md).
+14. **SERP-Overlap Clustering & Briefs:** Group keywords by shared top-10 URLs (7-10 = one page, 4-6 = one cluster) and brief only sections the site can credibly deliver -> [content-commerce-links-monitoring.md](references/content-commerce-links-monitoring.md).
+15. **SEO Drift Gate:** Snapshot title/canonical/robots/headings/JSON-LD/CWV before release and diff after; any new `noindex`, canonical change or non-200 status is CRITICAL -> [content-commerce-links-monitoring.md](references/content-commerce-links-monitoring.md).
 
 ---
 
