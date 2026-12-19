@@ -63,10 +63,16 @@ Then follow this sequence strictly:
 - `--json` — machine-readable output (`recommendation`, `confidence`, `results[]`).
 - `--deep` — also score words inside each `SKILL.md` body (helps when a frontmatter description is sparse).
 - `--context-file FILE` — append an error log, diff, or spec file to the task text before scoring.
+- `--runtime claude|opencode|antigravity|any` — which agent you are running in (default: auto-detected from where the script is installed, or env `ABD_HELPER_RUNTIME`). Only skills loadable in that agent are recommended.
+- `--all-runtimes` — score skills of every agent together (useful for parity checks).
 - `--root PATH` — scan an extra skill directory in addition to the defaults.
 - `--stdin` — pipe long task text on stdin.
 
 Exit codes: `0` when a skill is recommended (or `--list` succeeds), `3` when no candidate clears the threshold, `2` on invalid usage.
+
+## Runtime-aware routing
+
+The helper scans every agent's skill folders but **recommends only skills installed for the agent you are in** (Claude Code → `.claude`, OpenCode → `.opencode`/`~/.config/opencode`, Antigravity → `.gemini`/`.agents`). If a clearly better match exists only for another agent, the report adds a line `Installed only for other agents (not loadable in <runtime>)` and downgrades the local pick to low confidence, so you can tell the user instead of loading a skill that does not exist here. A skill installed in several agents always resolves to the local copy.
 
 ## Scanned roots (deduplicated)
 
@@ -83,13 +89,14 @@ If neither Node.js nor Python is installed, classify the task manually:
 |---|---|
 | System design blueprint, ERP architecture, modular monolith, double-entry/inventory ledger, outbox/saga/CQRS | `abd-design` |
 | Pre-launch audit, OWASP security gate, secrets scan, go-live check | `abd-publish` |
-| SEO audit, Core Web Vitals, JSON-LD schema, GEO / AI search readiness | `abd-seo` |
+| SEO audit, Core Web Vitals, JSON-LD schema, GEO / AI search readiness, E-E-A-T, content briefs, backlinks/disavow, product-page or image SEO, SEO drift | `abd-seo` |
 | Multi-tenant SaaS architecture, RLS isolation, tenant billing/lifecycle | `abd-tenants` |
 | Test strategy, QA pyramid, load testing / k6, chaos or mutation testing | `abd-test` |
 | Broken feature, failing test, error trace, root-cause unknown | `systematic-debugging` |
 | New feature, open design, requirements unclear | `brainstorming` |
 | Multi-step implementation plan or task breakdown | `writing-plans` |
-| Writing code or tests, red-green-refactor | `test-driven-development` |
+| Writing code or tests, red-green-refactor | `tdd` |
+| Writing a commit message | `caveman-commit` |
 | Before saying work is done or committing | `verification-before-completion` |
 | UI layout, styling, visual polish, responsive design | `frontend-design` |
 | Browser automation, inspecting live DOM, clicking pages | `browser` / Playwright skill |

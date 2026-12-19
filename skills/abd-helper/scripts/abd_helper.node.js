@@ -15,7 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 const STOPWORDS = new Set(
   (
@@ -216,9 +216,29 @@ const NAME_BOOSTS = [
     5.0,
   ],
   [
-    ['seo', 'core web vitals', 'json ld', 'schema markup', 'robots.txt', 'sitemap', 'geo'],
+    [
+      'seo', 'core web vitals', 'json ld', 'schema markup', 'robots.txt', 'sitemap', 'geo',
+    ],
     ['seo'],
     6.0,
+  ],
+  [
+    [
+      'e e a t', 'eeat', 'content brief', 'keyword cluster', 'topic cluster', 'sxo', 'search intent',
+      'backlink', 'backlinks', 'disavow', 'product page seo', 'image seo', 'seo drift', 'hreflang', 'llms.txt',
+    ],
+    ['seo'],
+    14.0,
+  ],
+  [
+    ['root cause', 'null pointer', 'stack trace', 'exception', 'crash', 'crashes', 'bug', 'bugs', 'fails', 'failing', 'failure', 'not working', 'broken', 'regression'],
+    ['debugging'],
+    8.0,
+  ],
+  [
+    ['commit message', 'write a commit', 'write commit', 'commit msg', 'conventional commit', 'conventional commits'],
+    ['commit'],
+    8.0,
   ],
   [
     ['multi tenant', 'multitenant', 'tenant isolation', 'row level security', 'rls', 'tenant'],
@@ -240,6 +260,27 @@ const NAME_BOOSTS = [
     6.0,
   ],
 ];
+
+const RUNTIMES = ['claude', 'opencode', 'antigravity'];
+
+function runtimeOfLabel(label) {
+  const l = String(label || '').toLowerCase();
+  if (l.startsWith('explicit:')) return 'any';
+  if (l.includes('claude')) return 'claude';
+  if (l.includes('opencode')) return 'opencode';
+  if (l.includes('.gemini') || l.includes('antigravity') || l.includes('.agents') || l.includes('agents-global')) return 'antigravity';
+  return 'any';
+}
+
+function detectRuntime(explicit) {
+  const e = String(explicit || process.env.ABD_HELPER_RUNTIME || '').toLowerCase();
+  if (e === 'any' || RUNTIMES.includes(e)) return e;
+  const here = __dirname.replace(/\\/g, '/').toLowerCase();
+  if (here.includes('/.claude/')) return 'claude';
+  if (here.includes('/opencode/')) return 'opencode';
+  if (here.includes('/.gemini/') || here.includes('/.agents/')) return 'antigravity';
+  return 'any';
+}
 
 function clean(text) {
   return String(text || '')
@@ -332,7 +373,7 @@ function expandUser(p) {
   return p;
 }
 
-function defaultRoots(explicitRoots = [], onlyExplicit = false) {
+function defaultRoots(explicitRoots = [], onlyExplicit = false, runtime = 'any') {
   const cwd = process.cwd();
   const home = os.homedir();
   const candidates = onlyExplicit
@@ -349,7 +390,12 @@ function defaultRoots(explicitRoots = [], onlyExplicit = false) {
         ['agents-global', path.join(home, '.agents', 'skills')],
       ];
   const extra = (explicitRoots || []).map((r) => [`explicit:${r}`, path.resolve(expandUser(r))]);
-  const all = [...extra, ...candidates];
+  // Current-runtime roots first so a skill installed in several agents resolves to the local copy.
+  const ordered = candidates
+    .map((c, i) => [c, i])
+    .sort((a, b) => (runtimeOfLabel(a[0][0]) === runtime ? 0 : 1) - (runtimeOfLabel(b[0][0]) === runtime ? 0 : 1) || a[1] - b[1])
+    .map(([c]) => c);
+  const all = [...extra, ...ordered];
   return all.filter(([, p]) => {
     try {
       return fs.statSync(p).isDirectory();
@@ -502,8 +548,19 @@ function applyGate(name, taskTokens, taskNorm, total) {
   if (lowered.startsWith('speckit') && !taskTokens.has('speckit')) {
     return [total * 0.30, 'speckit-skill-without-speckit-task'];
   }
-  if (lowered.startsWith('caveman') && !taskTokens.has('caveman')) {
+  // Caveman Cloud / meta skills only on explicit request; the everyday ones (commit, review, explore) route normally.
+  const CAVEMAN_EVERYDAY = new Set(['caveman-commit', 'caveman-review', 'caveman-explore']);
+  if (lowered.startsWith('caveman') && !CAVEMAN_EVERYDAY.has(lowered) && !taskTokens.has('caveman')) {
     return [total * 0.20, 'caveman-skill-without-caveman-task'];
+  }
+  if (lowered === 'setup-pre-commit' && !['hook', 'hooks', 'husky', 'staged', 'precommit', 'pre'].some((t) => taskTokens.has(t))) {
+    return [total * 0.30, 'pre-commit-setup-without-hook-task'];
+  }
+  if (lowered === 'skill-test' && !taskTokens.has('skill') && !taskTokens.has('skills')) {
+    return [total * 0.25, 'skill-test-without-skill-task'];
+  }
+  if (lowered === 'webapp-testing' && ![...taskTokens].some((t) => BROWSER_TERMS.has(t) || t === 'playwright')) {
+    return [total * 0.30, 'webapp-testing-without-web-task'];
   }
   if (lowered.startsWith('ponytail') && !taskTokens.has('ponytail')) {
     return [total * 0.20, 'ponytail-skill-without-ponytail-task'];
@@ -770,7 +827,10 @@ function renderMarkdown(report, explain = false) {
     }
   }
 
-  lines.push('', `Skills scanned: ${report.skill_count}`);
+  if (report.elsewhere && report.elsewhere.length) {
+    lines.push('', `Installed only for other agents (not loadable in ${report.runtime}): ${report.elsewhere.map((r) => `\`${r.name}\``).join(', ')}`);
+  }
+  lines.push('', `Skills scanned: ${report.skill_count} (runtime: ${report.runtime})`);
   return lines.join('\n');
 }
 
@@ -786,6 +846,8 @@ function parseArgs(argv) {
     stdin: false,
     deep: false,
     includeSelf: false,
+    runtime: '',
+    allRuntimes: false,
     help: false,
     task: [],
   };
@@ -800,6 +862,9 @@ function parseArgs(argv) {
     else if (arg === '--deep') opts.deep = true;
     else if (arg === '--include-self') opts.includeSelf = true;
     else if (arg === '--only-root') opts.onlyRoot = true;
+    else if (arg === '--all-runtimes') opts.allRuntimes = true;
+    else if (arg === '--runtime' && i + 1 < argv.length) opts.runtime = argv[++i];
+    else if (arg.startsWith('--runtime=')) opts.runtime = arg.slice(10);
     else if (arg === '--top' && i + 1 < argv.length) {
       opts.top = Number.parseInt(argv[++i], 10) || 3;
     } else if (arg.startsWith('--top=')) {
@@ -825,7 +890,7 @@ function main() {
   if (opts.help) {
     console.log(
       [
-        'usage: abd_helper.node.js [--top N] [--json] [--list] [--explain] [--root PATH] [--context-file FILE] [--stdin] [--deep] [--include-self] [task ...]',
+        'usage: abd_helper.node.js [--top N] [--json] [--list] [--explain] [--runtime claude|opencode|antigravity|any] [--all-runtimes] [--root PATH] [--context-file FILE] [--stdin] [--deep] [--include-self] [task ...]',
         '',
         'Route a task to the best installed agent skill (Claude Code / OpenCode / Antigravity).',
       ].join('\n')
@@ -833,23 +898,27 @@ function main() {
     return 0;
   }
 
-  const roots = defaultRoots(opts.roots, opts.onlyRoot);
-  const skills = discover(roots, opts.includeSelf).sort((a, b) =>
+  const runtime = opts.allRuntimes ? 'any' : detectRuntime(opts.runtime);
+  const roots = defaultRoots(opts.roots, opts.onlyRoot, runtime);
+  const allSkills = discover(roots, opts.includeSelf).sort((a, b) =>
     a.name.toLowerCase().localeCompare(b.name.toLowerCase())
   );
+  const inRuntime = (s) => runtime === 'any' || ['any', runtime].includes(runtimeOfLabel(s.root));
+  const skills = allSkills.filter(inRuntime);
+  const elsewhere = allSkills.filter((s) => !inRuntime(s));
 
   if (opts.list) {
     if (!skills.length) {
       console.log('No skills discovered.');
       return 1;
     }
-    console.log(`${skills.length} skills discovered in ${roots.length} roots`);
+    console.log(`${skills.length} skills usable in runtime '${runtime}' (+${elsewhere.length} installed only for other agents), ${roots.length} roots`);
     for (const [rootLabel] of roots) {
-      const group = skills
+      const group = allSkills
         .filter((s) => s.root === rootLabel)
         .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
       if (!group.length) continue;
-      console.log(`\n[${rootLabel}]`);
+      console.log(`\n[${rootLabel}]${inRuntime({ root: rootLabel }) ? '' : '  (other agent: not loadable here)'}`);
       for (const skill of group) {
         console.log(`  ${skill.name.padEnd(42)} ${skill.description.slice(0, 90)}`);
       }
@@ -886,6 +955,23 @@ function main() {
   }
 
   const report = route(task, skills, Math.max(1, opts.top), opts.deep);
+  report.runtime = runtime;
+  report.elsewhere = [];
+  if (elsewhere.length) {
+    // Score everything in one IDF space; flag only when an other-agent skill beats the local winner.
+    const globalReport = route(task, allSkills, Math.max(3, opts.top), opts.deep);
+    const localTop = report.results.length ? report.results[0].score : 0;
+    report.elsewhere = globalReport.results
+      .filter((r) => !inRuntime({ root: r.root }) && r.score >= MIN_SCORE)
+      .filter((r) => !report.results.length || r.score > localTop * 1.5)
+      .slice(0, 2)
+      .map((r) => ({ name: r.name, score: r.score, root: r.root }));
+    // A far stronger match that only exists for another agent means the local pick is a weak fit.
+    if (report.elsewhere.length && report.results.length && report.elsewhere[0].score > localTop * 4) {
+      report.confidence = Math.min(report.confidence, 0.35);
+      report.confidence_label = 'low';
+    }
+  }
   if (opts.json) {
     console.log(JSON.stringify(report, null, 2));
   } else {
@@ -899,6 +985,8 @@ if (require.main === module) {
 }
 
 module.exports = {
+  runtimeOfLabel,
+  detectRuntime,
   discover,
   defaultRoots,
   route,

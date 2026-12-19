@@ -16,7 +16,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.2.0"
 
 STOPWORDS = frozenset(
     """
@@ -267,7 +267,24 @@ NAME_BOOSTS = [
         ["seo"],
         6.0,
     ),
+     (
+        ["e e a t", "eeat", "content brief", "keyword cluster", "topic cluster", "sxo", "search intent",
+         "backlink", "backlinks", "disavow", "product page seo", "image seo", "seo drift", "hreflang", "llms.txt"],
+        ["seo"],
+        14.0,
+    ),
     (
+        ["root cause", "null pointer", "stack trace", "exception", "crash", "crashes", "bug", "bugs", "fails",
+         "failing", "failure", "not working", "broken", "regression"],
+        ["debugging"],
+        8.0,
+    ),
+    (
+        ["commit message", "write a commit", "write commit", "commit msg", "conventional commit", "conventional commits"],
+        ["commit"],
+        8.0,
+    ),
+   (
         ["multi tenant", "multitenant", "tenant isolation", "row level security", "rls", "tenant"],
         ["tenants"],
         6.0,
@@ -355,8 +372,16 @@ def apply_gate(name, task_tokens, task_norm, total):
             return total * 0.15, "shipping-skill-but-error-context"
     if lowered.startswith("speckit") and "speckit" not in task_tokens:
         return total * 0.30, "speckit-skill-without-speckit-task"
-    if lowered.startswith("caveman") and "caveman" not in task_tokens:
+    # Caveman Cloud / meta skills only on explicit request; everyday ones (commit, review, explore) route normally.
+    if (lowered.startswith("caveman") and lowered not in ("caveman-commit", "caveman-review", "caveman-explore")
+            and "caveman" not in task_tokens):
         return total * 0.20, "caveman-skill-without-caveman-task"
+    if lowered == "setup-pre-commit" and not any(t in task_tokens for t in ("hook", "hooks", "husky", "staged", "precommit", "pre")):
+        return total * 0.30, "pre-commit-setup-without-hook-task"
+    if lowered == "skill-test" and "skill" not in task_tokens and "skills" not in task_tokens:
+        return total * 0.25, "skill-test-without-skill-task"
+    if lowered == "webapp-testing" and not any((t in BROWSER_TERMS or t == "playwright") for t in task_tokens):
+        return total * 0.30, "webapp-testing-without-web-task"
     if lowered.startswith("ponytail") and "ponytail" not in task_tokens:
         return total * 0.20, "ponytail-skill-without-ponytail-task"
     if lowered == "abd-design":
@@ -441,7 +466,37 @@ def read_frontmatter(path):
     return name, desc, body
 
 
-def default_roots(explicit=None, only_explicit=False):
+RUNTIMES = ("claude", "opencode", "antigravity")
+
+
+def runtime_of_label(label):
+    l = str(label or "").lower()
+    if l.startswith("explicit:"):
+        return "any"
+    if "claude" in l:
+        return "claude"
+    if "opencode" in l:
+        return "opencode"
+    if ".gemini" in l or "antigravity" in l or ".agents" in l or "agents-global" in l:
+        return "antigravity"
+    return "any"
+
+
+def detect_runtime(explicit=None):
+    e = str(explicit or os.environ.get("ABD_HELPER_RUNTIME") or "").lower()
+    if e == "any" or e in RUNTIMES:
+        return e
+    here = str(Path(__file__).resolve()).replace("\\", "/").lower()
+    if "/.claude/" in here:
+        return "claude"
+    if "/opencode/" in here:
+        return "opencode"
+    if "/.gemini/" in here or "/.agents/" in here:
+        return "antigravity"
+    return "any"
+
+
+def default_roots(explicit=None, only_explicit=False, runtime="any"):
     cwd = Path.cwd()
     home = Path.home()
     candidates = [] if only_explicit else [
@@ -455,6 +510,8 @@ def default_roots(explicit=None, only_explicit=False):
         ("claude-global", home / ".claude" / "skills"),
         ("agents-global", home / ".agents" / "skills"),
     ]
+    # Current-runtime roots first so a skill installed in several agents resolves to the local copy.
+    candidates = sorted(candidates, key=lambda c: 0 if runtime_of_label(c[0]) == runtime else 1)
     if explicit:
         extra = [(f"explicit:{p}", Path(os.path.expandvars(os.path.expanduser(p)))) for p in explicit]
         candidates = extra + candidates
@@ -720,8 +777,12 @@ def render_markdown(report, explain=False):
                     item["root"],
                 )
             )
+    if report.get("elsewhere"):
+        lines.append("")
+        lines.append("Installed only for other agents (not loadable in {}): {}".format(
+            report.get("runtime", "any"), ", ".join("`" + r["name"] + "`" for r in report["elsewhere"])))
     lines.append("")
-    lines.append("Skills scanned: {}".format(report["skill_count"]))
+    lines.append("Skills scanned: {} (runtime: {})".format(report["skill_count"], report.get("runtime", "any")))
     return "\n".join(lines)
 
 
@@ -744,22 +805,32 @@ def main(argv=None):
     parser.add_argument("--stdin", action="store_true", help="Read task text from stdin.")
     parser.add_argument("--deep", action="store_true", help="Include SKILL.md body text in scoring.")
     parser.add_argument("--include-self", action="store_true", help="Allow abd-helper to match itself.")
+    parser.add_argument("--runtime", default="", help="claude | opencode | antigravity | any (default: auto-detect).")
+    parser.add_argument("--all-runtimes", action="store_true", help="Route across skills of every agent, not only the current one.")
     args = parser.parse_args(argv)
 
-    roots = default_roots(args.root, only_explicit=args.only_root)
-    skills = discover(roots, include_self=args.include_self)
-    skills.sort(key=lambda s: s.name.lower())
+    runtime = "any" if args.all_runtimes else detect_runtime(args.runtime)
+    roots = default_roots(args.root, only_explicit=args.only_root, runtime=runtime)
+    all_skills = discover(roots, include_self=args.include_self)
+    all_skills.sort(key=lambda s: s.name.lower())
+
+    def in_runtime(label):
+        return runtime == "any" or runtime_of_label(label) in ("any", runtime)
+
+    skills = [s for s in all_skills if in_runtime(s.root)]
+    elsewhere = [s for s in all_skills if not in_runtime(s.root)]
 
     if args.list:
         if not skills:
             print("No skills discovered.")
             return 1
-        print("{} skills discovered in {} roots".format(len(skills), len(roots)))
+        print("{} skills usable in runtime '{}' (+{} installed only for other agents), {} roots".format(
+            len(skills), runtime, len(elsewhere), len(roots)))
         for root_label, _root_path in roots:
-            group = sorted((s for s in skills if s.root == root_label), key=lambda s: s.name.lower())
+            group = sorted((s for s in all_skills if s.root == root_label), key=lambda s: s.name.lower())
             if not group:
                 continue
-            print("\n[{}]".format(root_label))
+            print("\n[{}]{}".format(root_label, "" if in_runtime(root_label) else "  (other agent: not loadable here)"))
             for skill in group:
                 print("  {:<42} {}".format(skill.name, skill.description[:90]))
         return 0
@@ -780,6 +851,21 @@ def main(argv=None):
         return 2
 
     report = route(task, skills, top=max(1, args.top), deep=args.deep)
+    report["runtime"] = runtime
+    report["elsewhere"] = []
+    if elsewhere:
+        # Score everything in one IDF space; flag only when an other-agent skill clearly beats the local winner.
+        global_report = route(task, all_skills, top=max(3, args.top), deep=args.deep)
+        local_top = report["results"][0]["score"] if report["results"] else 0
+        report["elsewhere"] = [
+            {"name": r["name"], "score": r["score"], "root": r["root"]}
+            for r in global_report["results"]
+            if not in_runtime(r["root"]) and r["score"] >= MIN_SCORE
+            and (not report["results"] or r["score"] > local_top * 1.5)
+        ][:2]
+        if report["elsewhere"] and report["results"] and report["elsewhere"][0]["score"] > local_top * 4:
+            report["confidence"] = min(report["confidence"], 0.35)
+            report["confidence_label"] = "low"
 
     if args.json:
         print(json.dumps(report, indent=2, ensure_ascii=False))
