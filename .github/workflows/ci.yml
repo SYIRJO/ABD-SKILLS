@@ -1,10 +1,9 @@
 name: Verify ABD-SKILLS
 
+# Manual only: the account's free Actions minutes are used up, so run scripts/verify-skills.mjs locally
+# before every push and trigger this workflow by hand (Actions tab > Run workflow) when needed.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 jobs:
   verify:

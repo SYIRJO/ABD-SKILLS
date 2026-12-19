@@ -15,6 +15,7 @@ Version number lives in `VERSION`; `scripts/verify-skills.mjs` keeps the manifes
 - New reference `content-commerce-links-monitoring.md` and modes `content`, `commerce`, `links`, `drift`: E-E-A-T, content briefs, SERP-overlap clustering, SXO, e-commerce and image SEO, backlink / disavow, SEO drift monitoring.
 
 ### Tests and tooling
+- `.github/workflows/ci.yml` is now manual (`workflow_dispatch`) only; run `node scripts/verify-skills.mjs` locally before pushing.
 - `tests/abd-helper`: routing accuracy suite (131 cases + negatives), description-derived self test, Node/Python parity check.
 - `scripts/verify-skills.mjs`: version-consistency check and the helper tests.
 
