@@ -74,6 +74,10 @@ Exit codes: `0` when a skill is recommended (or `--list` succeeds), `3` when no 
 
 The helper scans every agent's skill folders but **recommends only skills installed for the agent you are in** (Claude Code → `.claude`, OpenCode → `.opencode`/`~/.config/opencode`, Antigravity → `.gemini`/`.agents`). If a clearly better match exists only for another agent, the report adds a line `Installed only for other agents (not loadable in <runtime>)` and downgrades the local pick to low confidence, so you can tell the user instead of loading a skill that does not exist here. A skill installed in several agents always resolves to the local copy.
 
+## Arabic and everyday phrasing
+
+Task text may be Arabic: common Arabic request terms (SEO, security audit, tenants, tests, plans, UI, bugs...) and everyday phrasing ("slow to load", "per customer", "sounds like AI") are expanded to routing keywords before scoring. Coverage is a fixed vocabulary, not translation, so if a task returns no match, restate it in one short English sentence and re-run. Measured on unseen requests the top-1 pick is right roughly two times in three and the right skill is in the top 3 about three times in four, so always read the top 3 descriptions when confidence is not high.
+
 ## Scanned roots (deduplicated)
 
 Both scripts scan project-local and user-global directories and deduplicate by resolved path and lowercase skill name:

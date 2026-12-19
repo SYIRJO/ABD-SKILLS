@@ -199,6 +199,19 @@ const BROWSER_TERMS = new Set(
   'browser devtools console network dom screenshot page pages website web safari chrome firefox edge click button form forms ui frontend html css responsive render blank scroll viewport tab tabs'.split(/\s+/)
 );
 
+// Exact-skill triggers: [phrases, skill name, bonus]. For skills whose name tokens are too generic for NAME_BOOSTS.
+const NAME_TRIGGERS = [
+  [['before i say', 'claim done', 'mark as done', 'is it done', 'all tests pass', 'before committing', 'verify everything', 'before i claim', 'before declaring'], 'verification-before-completion', 20.0],
+  [['new skill', 'create a skill', 'create skill', 'write a skill', 'edit a skill', 'skill authoring'], 'writing-skills', 25.0],
+  [['latest docs', 'library docs', 'api docs', 'up to date docs', 'current docs', 'docs for', 'documentation for'], 'context7', 25.0],
+  [['sequence animations', 'sequence several animations', 'one after another', 'choreograph', 'keyframes', 'animation sequence'], 'gsap-timeline', 20.0],
+  [['scroll animation', 'scroll animations', 'scroll sections', 'scroll triggered', 'parallax', 'pinned section', 'scrub'], 'gsap-scrolltrigger', 20.0],
+  [['as a graph', 'knowledge graph', 'code graph', 'codebase graph', 'dependency graph'], 'graphify', 20.0],
+  [['fewer tokens', 'less tokens', 'be brief', 'be terse', 'shorter answers', 'just answer', 'talk like caveman'], 'caveman', 25.0],
+  [['stress test my plan', 'ask me hard questions', 'grill me', 'challenge my plan', 'poke holes'], 'grill-me', 25.0],
+  [['received review', 'review comments', 'review feedback', 'pr feedback', 'address review', 'reviewer comments'], 'receiving-code-review', 20.0],
+];
+
 const NAME_BOOSTS = [
   [
     ['github actions', 'gitlab ci', 'ci/cd', 'ci', 'cd', 'continuous integration', 'continuous deployment', 'pipeline', 'quality gate', 'ci is red', 'ci is failing'],
@@ -226,6 +239,7 @@ const NAME_BOOSTS = [
     [
       'e e a t', 'eeat', 'content brief', 'keyword cluster', 'topic cluster', 'sxo', 'search intent',
       'backlink', 'backlinks', 'disavow', 'product page seo', 'image seo', 'seo drift', 'hreflang', 'llms.txt',
+      'faq schema', 'faqpage', 'rich result', 'rich results', 'structured data', 'schema.org',
     ],
     ['seo'],
     14.0,
@@ -246,7 +260,7 @@ const NAME_BOOSTS = [
     6.0,
   ],
   [
-    ['pre launch', 'production readiness', 'go live', 'publish', 'owasp'],
+    ['pre launch', 'production readiness', 'go live', 'publish', 'owasp', 'ready to launch', 'before launch', 'launch readiness', 'secrets'],
     ['publish'],
     4.0,
   ],
@@ -550,7 +564,7 @@ function applyGate(name, taskTokens, taskNorm, total) {
   }
   // Caveman Cloud / meta skills only on explicit request; the everyday ones (commit, review, explore) route normally.
   const CAVEMAN_EVERYDAY = new Set(['caveman-commit', 'caveman-review', 'caveman-explore']);
-  if (lowered.startsWith('caveman') && !CAVEMAN_EVERYDAY.has(lowered) && !taskTokens.has('caveman')) {
+  if (lowered.startsWith('caveman') && lowered !== 'caveman' && !CAVEMAN_EVERYDAY.has(lowered) && !taskTokens.has('caveman')) {
     return [total * 0.20, 'caveman-skill-without-caveman-task'];
   }
   if (lowered === 'setup-pre-commit' && !['hook', 'hooks', 'husky', 'staged', 'precommit', 'pre'].some((t) => taskTokens.has(t))) {
@@ -695,6 +709,16 @@ class Router {
       }
     }
 
+    for (const [triggers, skillName, bonus] of NAME_TRIGGERS) {
+      if (skill.name.toLowerCase() === skillName) {
+        const hit = triggers.find((t) => taskNorm.includes(` ${t} `));
+        if (hit) {
+          total += bonus;
+          matched.add(hit);
+        }
+      }
+    }
+
     const nameNorm = normalize(skill.name).trim();
     if (nameNorm && taskNorm.includes(` ${nameNorm} `)) {
       total += 20.0;
@@ -729,10 +753,79 @@ function confidenceLabel(conf) {
   return 'low';
 }
 
+// Arabic request terms -> English routing hints (the router matches Latin tokens only).
+const AR_HINTS = [[["سيو","تحسين محركات البحث","محركات البحث"],"seo search engine optimization"],
+  [["سرعة الموقع","سرعه الموقع","بطء الموقع","بطيء"],"page speed core web vitals performance"],
+  [["فحص امني","فحص أمني","ثغرات","ثغره","اختراق","حماية","أمان","امان"],"security audit vulnerability pentest"],
+  [["قبل النشر","قبل الاطلاق","قبل الإطلاق","قبل الرفع","جاهزية الإطلاق"],"pre launch publish go live"],
+  [["اختبارات","جودة","ضمان الجودة","خطة اختبار"],"test testing qa strategy"],
+  [["كتابة اختبار","اكتب اختبار","اختبار وحدة"],"write tests tdd unit test"],
+  [["فشل","فاشل","خطأ","اخطاء","أخطاء","عطل","لا يعمل","لا تعمل","السبب","مشكلة"],"bug failing error root cause debug"],
+  [["خطة تنفيذ","خطه تنفيذ","خطة العمل","خطة"],"implementation plan"],
+  [["تصميم نظام","معمارية","نظام محاسبي","دفتر الاستاذ","دفتر الأستاذ","مخزون"],"system design architecture ledger erp"],
+  [["المستأجرين","مستأجر","متعدد المستأجرين","مستاجرين"],"multi tenant tenant isolation saas"],
+  [["واجهة المستخدم","واجهه المستخدم","واجهة","تصميم الواجهة"],"ui user interface design polish frontend"],
+  [["مراجعة الكود","مراجعه الكود","مراجعة كود"],"code review"],
+  [["اعادة هيكلة","إعادة هيكلة","تنظيف الكود","تبسيط الكود"],"refactor cleanup simplify"],
+  [["توثيق","وثيقة","دليل المستخدم"],"documentation docs"],
+  [["تحسين الأداء","تحسين الاداء","الأداء","الاداء"],"performance optimization profiling"],
+  [["قاعدة بيانات","قاعده بيانات","قواعد البيانات"],"database schema sql"],
+  [["عصف ذهني","أفكار","افكار","متطلبات"],"brainstorm ideas requirements"],
+  [["مهارة جديدة","سكيل جديد","انشاء مهارة","إنشاء مهارة"],"create new skill writing skills"],
+  [["شريحة","شرائح","عرض تقديمي"],"slides presentation deck"],
+  [["ترجمة","عربي","rtl","من اليمين لليسار"],"localization rtl arabic"],
+  [["تقرير","تقارير"],"report"],
+  [["رسالة التزام","رسالة commit","كوميت"],"commit message"],
+ [["رفعه","رفع الكود","للسيرفر","السيرفر","الاستضافة"],"pre launch publish deploy security"],
+ [["التمرير","تمرير","حركات","انيميشن","حركة","تحريك"],"animation scroll gsap"],
+ [["تدقيق","مراجعة"],"audit review"],
+ [["امني","أمني","امنيه","أمنية"],"security"],
+ [["ترتيب","جوجل","قوقل","محرك بحث","ظهور الموقع"],"seo ranking google search"],
+ [["الشركات","العملاء","عزل"],"tenant isolation customers multi tenant"],
+ [["تحمل","ضغط","حمل"],"load stress performance test"],
+ [["صلح","اصلح","أصلح","إصلاح"],"fix bug"],
+ [["حسابات","محاسبة","قيود","مخزون"],"accounting ledger inventory system design"],
+  [["فرع","دمج","pull request","طلب دمج"],"branch merge pull request"],
+  [["بحث","ابحث"],"research search"]];
+
+function arNormalize(t) {
+  return String(t || '')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .toLowerCase();
+}
+
+const THESAURUS = [[["load time","loads slowly","slow to load","takes seconds","page speed","slow page","slow website","slow site","lighthouse","pagespeed","slow loading"],"core web vitals seo performance page speed"],
+  [["per customer","per company","per client","each customer","each company","customer data","separate database","schema per","shared database","my customers"],"multi tenant tenant isolation saas"],
+  [["break down","breakdown","split this","large task","big task","step by step plan","roadmap"],"implementation plan tasks"],
+  [["short answer","no fluff","shorter","concise","tldr","less verbose","terse answers"],"brief terse tokens caveman"],
+  [["written by chatgpt","sounds like ai","ai generated text","ai sounding","robotic","written by ai","sounds robotic","ai tone"],"humanizer rewrite prose ai writing"],
+  [["design doc","design document","technical spec","proposal","rfc"],"documentation coauthoring spec doc"],
+  [["on scroll","when scrolling","while scrolling","scroll effect","scroll effects"],"scrolltrigger scroll animation gsap"]];
+
+function augmentArabic(task) {
+  const extra = [];
+  if (/[\u0600-\u06FF]/.test(task)) {
+    const norm = arNormalize(task);
+    for (const [keys, english] of AR_HINTS) {
+      if (keys.some((k) => norm.includes(arNormalize(k)))) extra.push(english);
+    }
+  }
+  // General concept thesaurus: maps everyday phrasing to routing keywords.
+  const flat = ' ' + String(task).toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  for (const [phrases, english] of THESAURUS) {
+    if (phrases.some((p) => flat.includes(' ' + p + ' '))) extra.push(english);
+  }
+  return extra.length ? task + ' ' + extra.join(' ') : task;
+}
+
 function route(task, skills, top = 3, deep = false) {
+  const scoreText = augmentArabic(task);
   const router = new Router(skills, deep);
   const results = skills.map((skill) => {
-    const scored = router.score(task, skill);
+    const scored = router.score(scoreText, skill);
     return {
       name: skill.name,
       score: Math.round(scored.score * 100) / 100,
@@ -985,6 +1078,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  augmentArabic,
   runtimeOfLabel,
   detectRuntime,
   discover,

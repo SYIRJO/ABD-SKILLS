@@ -46,7 +46,7 @@ INTENTS = [
          "vulnerability", "vulnerabilities", "exploit", "owasp", "harden", "threat model",
          "idor", "xss", "ssrf", "injection", "auth bypass"],
         ["security", "pentest", "penetration", "vulnerability", "exploit", "owasp",
-         "audit", "hardening", "strix", "appsec"],
+         "audit", "hardening", "strix", "appsec", "publish"],
         2.6,
     ),
     (
@@ -244,6 +244,22 @@ form forms ui frontend html css responsive render blank scroll viewport tab tabs
 
 # Phrases that point so directly at a skill family that the skill's own name
 # should settle the tie even when its description is long and generic.
+# Exact-skill triggers: (phrases, skill name, bonus). For skills whose name tokens are too generic for NAME_BOOSTS.
+NAME_TRIGGERS = [
+    (["before i say", "claim done", "mark as done", "is it done", "all tests pass", "before committing",
+      "verify everything", "before i claim", "before declaring"], "verification-before-completion", 20.0),
+    (["new skill", "create a skill", "create skill", "write a skill", "edit a skill", "skill authoring"],
+     "writing-skills", 25.0),
+    (["latest docs", "library docs", "api docs", "up to date docs", "current docs", "docs for",
+      "documentation for"], "context7", 25.0),
+    (["sequence animations", "sequence several animations", "one after another", "choreograph", "keyframes", "animation sequence"], "gsap-timeline", 20.0),
+    (["scroll animation", "scroll animations", "scroll sections", "scroll triggered", "parallax", "pinned section", "scrub"], "gsap-scrolltrigger", 20.0),
+    (["as a graph", "knowledge graph", "code graph", "codebase graph", "dependency graph"], "graphify", 20.0),
+    (["fewer tokens", "less tokens", "be brief", "be terse", "shorter answers", "just answer", "talk like caveman"], "caveman", 25.0),
+    (["stress test my plan", "ask me hard questions", "grill me", "challenge my plan", "poke holes"], "grill-me", 25.0),
+    (["received review", "review comments", "review feedback", "pr feedback", "address review", "reviewer comments"], "receiving-code-review", 20.0),
+]
+
 NAME_BOOSTS = [
     (
         ["github actions", "gitlab ci", "ci/cd", "ci", "cd", "continuous integration",
@@ -269,7 +285,8 @@ NAME_BOOSTS = [
     ),
      (
         ["e e a t", "eeat", "content brief", "keyword cluster", "topic cluster", "sxo", "search intent",
-         "backlink", "backlinks", "disavow", "product page seo", "image seo", "seo drift", "hreflang", "llms.txt"],
+         "backlink", "backlinks", "disavow", "product page seo", "image seo", "seo drift", "hreflang", "llms.txt",
+         "faq schema", "faqpage", "rich result", "rich results", "structured data", "schema.org"],
         ["seo"],
         14.0,
     ),
@@ -290,7 +307,7 @@ NAME_BOOSTS = [
         6.0,
     ),
     (
-        ["pre launch", "production readiness", "go live", "publish", "owasp"],
+        ["pre launch", "production readiness", "go live", "publish", "owasp", "ready to launch", "before launch", "launch readiness", "secrets"],
         ["publish"],
         4.0,
     ),
@@ -373,7 +390,7 @@ def apply_gate(name, task_tokens, task_norm, total):
     if lowered.startswith("speckit") and "speckit" not in task_tokens:
         return total * 0.30, "speckit-skill-without-speckit-task"
     # Caveman Cloud / meta skills only on explicit request; everyday ones (commit, review, explore) route normally.
-    if (lowered.startswith("caveman") and lowered not in ("caveman-commit", "caveman-review", "caveman-explore")
+    if (lowered.startswith("caveman") and lowered != "caveman" and lowered not in ("caveman-commit", "caveman-review", "caveman-explore")
             and "caveman" not in task_tokens):
         return total * 0.20, "caveman-skill-without-caveman-task"
     if lowered == "setup-pre-commit" and not any(t in task_tokens for t in ("hook", "hooks", "husky", "staged", "precommit", "pre")):
@@ -518,13 +535,28 @@ def default_roots(explicit=None, only_explicit=False, runtime="any"):
     return [(label, p) for label, p in candidates if p.is_dir()]
 
 
+def find_skill_files(root, max_depth=4):
+    """All SKILL.md under root, following symlinked skill folders (as the Node version does)."""
+    found = []
+    root = Path(root)
+    base = len(root.parts)
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=True):
+        depth = len(Path(dirpath).parts) - base
+        if depth >= max_depth:
+            dirnames[:] = []
+        if "SKILL.md" in filenames:
+            found.append(Path(dirpath) / "SKILL.md")
+        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules")]
+    return sorted(found)
+
+
 def discover(roots, include_self=False):
     seen_paths = set()
     seen_names = set()
     skills = []
     for root_index, (label, root) in enumerate(roots):
         try:
-            files = sorted(root.rglob("SKILL.md"))
+            files = find_skill_files(root)
         except OSError:
             continue
         for path in files:
@@ -644,6 +676,13 @@ class Router:
                     matched.update(t for t in name_targets
                                    if t in skill.name_tokens and token_related(task_counts, t))
 
+        for trig_phrases, trig_skill, trig_bonus in NAME_TRIGGERS:
+            if skill.name.lower() == trig_skill:
+                hit = next((t for t in trig_phrases if " " + t + " " in task_norm), None)
+                if hit:
+                    total += trig_bonus
+                    matched.add(hit)
+
         name_norm = normalize(skill.name)
         if " " + name_norm.strip() + " " in task_norm:
             total += 20.0
@@ -676,11 +715,76 @@ def label(conf):
     return "low"
 
 
+# Arabic request terms -> English routing hints (the router matches Latin tokens only).
+AR_HINTS = [    (["سيو","تحسين محركات البحث","محركات البحث"], "seo search engine optimization"),
+    (["سرعة الموقع","سرعه الموقع","بطء الموقع","بطيء"], "page speed core web vitals performance"),
+    (["فحص امني","فحص أمني","ثغرات","ثغره","اختراق","حماية","أمان","امان"], "security audit vulnerability pentest"),
+    (["قبل النشر","قبل الاطلاق","قبل الإطلاق","قبل الرفع","جاهزية الإطلاق"], "pre launch publish go live"),
+    (["اختبارات","جودة","ضمان الجودة","خطة اختبار"], "test testing qa strategy"),
+    (["كتابة اختبار","اكتب اختبار","اختبار وحدة"], "write tests tdd unit test"),
+    (["فشل","فاشل","خطأ","اخطاء","أخطاء","عطل","لا يعمل","لا تعمل","السبب","مشكلة"], "bug failing error root cause debug"),
+    (["خطة تنفيذ","خطه تنفيذ","خطة العمل","خطة"], "implementation plan"),
+    (["تصميم نظام","معمارية","نظام محاسبي","دفتر الاستاذ","دفتر الأستاذ","مخزون"], "system design architecture ledger erp"),
+    (["المستأجرين","مستأجر","متعدد المستأجرين","مستاجرين"], "multi tenant tenant isolation saas"),
+    (["واجهة المستخدم","واجهه المستخدم","واجهة","تصميم الواجهة"], "ui user interface design polish frontend"),
+    (["مراجعة الكود","مراجعه الكود","مراجعة كود"], "code review"),
+    (["اعادة هيكلة","إعادة هيكلة","تنظيف الكود","تبسيط الكود"], "refactor cleanup simplify"),
+    (["توثيق","وثيقة","دليل المستخدم"], "documentation docs"),
+    (["تحسين الأداء","تحسين الاداء","الأداء","الاداء"], "performance optimization profiling"),
+    (["قاعدة بيانات","قاعده بيانات","قواعد البيانات"], "database schema sql"),
+    (["عصف ذهني","أفكار","افكار","متطلبات"], "brainstorm ideas requirements"),
+    (["مهارة جديدة","سكيل جديد","انشاء مهارة","إنشاء مهارة"], "create new skill writing skills"),
+    (["شريحة","شرائح","عرض تقديمي"], "slides presentation deck"),
+    (["ترجمة","عربي","rtl","من اليمين لليسار"], "localization rtl arabic"),
+    (["تقرير","تقارير"], "report"),
+    (["رسالة التزام","رسالة commit","كوميت"], "commit message"),
+    (["رفعه","رفع الكود","للسيرفر","السيرفر","الاستضافة"], "pre launch publish deploy security"),
+    (["التمرير","تمرير","حركات","انيميشن","حركة","تحريك"], "animation scroll gsap"),
+    (["تدقيق","مراجعة"], "audit review"),
+    (["امني","أمني","امنيه","أمنية"], "security"),
+    (["ترتيب","جوجل","قوقل","محرك بحث","ظهور الموقع"], "seo ranking google search"),
+    (["الشركات","العملاء","عزل"], "tenant isolation customers multi tenant"),
+    (["تحمل","ضغط","حمل"], "load stress performance test"),
+    (["صلح","اصلح","أصلح","إصلاح"], "fix bug"),
+    (["حسابات","محاسبة","قيود","مخزون"], "accounting ledger inventory system design"),
+    (["فرع","دمج","pull request","طلب دمج"], "branch merge pull request"),
+    (["بحث","ابحث"], "research search")]
+
+
+def ar_normalize(text):
+    text = re.sub("[\u064b-\u065f\u0670\u0640]", "", str(text or ""))
+    text = re.sub("[أإآٱ]", "ا", text)
+    return text.replace("ى", "ي").replace("ة", "ه").lower()
+
+
+THESAURUS = [
+    (["load time","loads slowly","slow to load","takes seconds","page speed","slow page","slow website","slow site","lighthouse","pagespeed","slow loading"], "core web vitals seo performance page speed"),
+    (["per customer","per company","per client","each customer","each company","customer data","separate database","schema per","shared database","my customers"], "multi tenant tenant isolation saas"),
+    (["break down","breakdown","split this","large task","big task","step by step plan","roadmap"], "implementation plan tasks"),
+    (["short answer","no fluff","shorter","concise","tldr","less verbose","terse answers"], "brief terse tokens caveman"),
+    (["written by chatgpt","sounds like ai","ai generated text","ai sounding","robotic","written by ai","sounds robotic","ai tone"], "humanizer rewrite prose ai writing"),
+    (["design doc","design document","technical spec","proposal","rfc"], "documentation coauthoring spec doc"),
+    (["on scroll","when scrolling","while scrolling","scroll effect","scroll effects"], "scrolltrigger scroll animation gsap"),
+]
+
+
+def augment_arabic(task):
+    extra = []
+    if re.search("[\u0600-\u06ff]", task):
+        norm = ar_normalize(task)
+        extra = [english for keys, english in AR_HINTS if any(ar_normalize(k) in norm for k in keys)]
+    # General concept thesaurus: maps everyday phrasing to routing keywords.
+    flat = " " + re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", str(task).lower())).strip() + " "
+    extra += [english for phrases, english in THESAURUS if any(" " + ph + " " in flat for ph in phrases)]
+    return task + " " + " ".join(extra) if extra else task
+
+
 def route(task, skills, top=3, deep=False):
+    score_text = augment_arabic(task)
     router = Router(skills, deep=deep)
     results = []
     for skill in skills:
-        score, matched, intents = router.score(task, skill)
+        score, matched, intents = router.score(score_text, skill)
         results.append(
             {
                 "name": skill.name,
