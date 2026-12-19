@@ -1,5 +1,7 @@
 # ABD-SKILLS
 
+**Version 1.2.0** (see [`VERSION`](VERSION) and [`CHANGELOG.md`](CHANGELOG.md))
+
 A production-ready collection of Agent Skills designed to work identically across **Claude Code**, **OpenCode**, and **Antigravity IDE** (compliant with the [Agent Skills](https://agentskills.io) specification).
 
 ## Included Skills
@@ -68,8 +70,23 @@ It validates:
 1. Agent Skills YAML frontmatter rules (`^[a-z0-9]+(-[a-z0-9]+)*$`, matching directory names, description lengths `1..1024`).
 2. Claude Code `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` schemas.
 3. Relative Markdown links and absence of hardcoded machine/workspace paths.
-4. `abd-helper` routing accuracy across all 5 specialist `abd-*` skills.
-5. `abd-publish` automated validator tests.
+4. One version number: `VERSION`, both Claude plugin manifests, and both `abd-helper` implementations must agree.
+5. `abd-helper` routing accuracy across the specialist `abd-*` skills, and Node/Python parity (see below).
+6. `abd-publish` automated validator tests.
+
+### abd-helper routing tests
+
+`tests/abd-helper/cases.json` holds 131 routing requests (English and Arabic) in four batches (`core`, `heldout`, `fresh`, `unseen`) plus requests that must **not** match any skill. `unseen` was measured before any tuning and is the honest accuracy figure; the others were used while tuning, so treat them as regression guards.
+
+```bash
+node tests/abd-helper/routing.test.cjs                 # repo skills only (what CI runs)
+node tests/abd-helper/routing.test.cjs --descriptions  # one query per skill, built from its own description
+node tests/abd-helper/routing.test.cjs --installed     # every skill installed on this machine (default runtime: claude)
+node tests/abd-helper/parity.cjs                       # Node and Python helpers must agree (set PYTHON=... if python3 is not on PATH)
+node skills/abd-helper/scripts/abd_helper.node.js --version
+```
+
+Latest measurement with 142 skills installed for Claude Code: top-1 91% / top-3 95% over all cases; on the `unseen` batch top-1 68% / top-3 73%. Read the top 3 candidates when confidence is not high.
 
 On POSIX (Linux/macOS), you can also run the full OS symlink/`O_NOFOLLOW` CLI suite for `abd-publish`:
 ```bash

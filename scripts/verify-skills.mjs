@@ -199,9 +199,55 @@ function checkPublishValidators() {
   }
 }
 
+function checkVersion() {
+  const read = (rel) => fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
+  const version = read('VERSION').trim();
+  if (!/^\d+\.\d+\.\d+$/.test(version)) {
+    fail(`VERSION '${version}' is not MAJOR.MINOR.PATCH`);
+    return;
+  }
+  const plugin = JSON.parse(read('.claude-plugin/plugin.json'));
+  const market = JSON.parse(read('.claude-plugin/marketplace.json'));
+  const found = {
+    'plugin.json': plugin.version,
+    'marketplace.json metadata': market.metadata && market.metadata.version,
+    'marketplace.json plugin': market.plugins && market.plugins[0] && market.plugins[0].version,
+    'abd_helper.node.js': (read('skills/abd-helper/scripts/abd_helper.node.js').match(/const VERSION = '([^']+)'/) || [])[1],
+    'abd_helper.py': (read('skills/abd-helper/scripts/abd_helper.py').match(/^VERSION = "([^"]+)"/m) || [])[1],
+  };
+  let same = true;
+  for (const [where, ver] of Object.entries(found)) {
+    if (ver !== version) {
+      same = false;
+      fail(`version mismatch: ${where} = '${ver}', VERSION = '${version}'`);
+    }
+  }
+  if (same) ok(`version ${version} consistent across VERSION, manifests and abd-helper`);
+}
+
+function checkHelperTests() {
+  const dir = path.join(REPO_ROOT, 'tests', 'abd-helper');
+  const runs = [
+    ['routing accuracy (repo skills)', 'routing.test.cjs', ['--quiet']],
+    ['routing accuracy (description-derived)', 'routing.test.cjs', ['--descriptions', '--quiet']],
+    ['node/python parity', 'parity.cjs', []],
+  ];
+  for (const [label, file, extra] of runs) {
+    const res = spawnSync(process.execPath, [path.join(dir, file), ...extra], { encoding: 'utf8' });
+    if (res.status !== 0) {
+      fail(`abd-helper ${label} failed:\n${res.stdout}\n${res.stderr}`);
+    } else {
+      const note = /SKIP/.test(res.stdout) ? ' (skipped: no Python 3)' : '';
+      ok(`abd-helper ${label} passed${note}`);
+    }
+  }
+}
+
 checkManifests();
+checkVersion();
 checkSkills();
 checkRouter();
+checkHelperTests();
 checkPublishValidators();
 
 if (failures > 0) {

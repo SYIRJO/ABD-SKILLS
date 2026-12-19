@@ -939,6 +939,7 @@ function parseArgs(argv) {
     stdin: false,
     deep: false,
     includeSelf: false,
+    version: false,
     runtime: '',
     allRuntimes: false,
     help: false,
@@ -948,6 +949,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '-h' || arg === '--help') opts.help = true;
+    else if (arg === '--version' || arg === '-v') opts.version = true;
     else if (arg === '--json') opts.json = true;
     else if (arg === '--list') opts.list = true;
     else if (arg === '--explain') opts.explain = true;
@@ -980,10 +982,14 @@ function parseArgs(argv) {
 
 function main() {
   const opts = parseArgs(process.argv.slice(2));
+  if (opts.version) {
+    console.log(`abd-helper ${VERSION}`);
+    return 0;
+  }
   if (opts.help) {
     console.log(
       [
-        'usage: abd_helper.node.js [--top N] [--json] [--list] [--explain] [--runtime claude|opencode|antigravity|any] [--all-runtimes] [--root PATH] [--context-file FILE] [--stdin] [--deep] [--include-self] [task ...]',
+        'usage: abd_helper.node.js [--version] [--top N] [--json] [--list] [--explain] [--runtime claude|opencode|antigravity|any] [--all-runtimes] [--root PATH] [--context-file FILE] [--stdin] [--deep] [--include-self] [task ...]',
         '',
         'Route a task to the best installed agent skill (Claude Code / OpenCode / Antigravity).',
       ].join('\n')

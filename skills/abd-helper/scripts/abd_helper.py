@@ -895,6 +895,7 @@ def main(argv=None):
         prog="abd_helper.py",
         description="Route a task to the best installed agent skill (Claude Code / OpenCode / Antigravity).",
     )
+    parser.add_argument("--version", "-v", action="version", version="abd-helper " + VERSION)
     parser.add_argument("task", nargs="*", help="Task text. Omit to read --context-file or stdin.")
     parser.add_argument("--top", type=int, default=3, help="Number of candidates (default 3).")
     parser.add_argument("--json", action="store_true", help="Emit JSON instead of Markdown.")

@@ -1,0 +1,969 @@
+{
+ "_comment": "Routing cases for abd-helper. batch: core (used while tuning), heldout/fresh (seen after first measurement), unseen (measured before tuning, most honest). expect = any of these skills counts as a hit; skills not installed are ignored.",
+ "cases": [
+  {
+   "batch": "core",
+   "q": "run a security audit before publishing my PHP app",
+   "expect": [
+    "abd-publish",
+    "security-audit"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "audit core web vitals LCP INP and fix slow pages",
+   "expect": [
+    "abd-seo"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "get my site cited in ChatGPT and AI overviews",
+   "expect": [
+    "abd-seo"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "FAQ schema was retired what should I do",
+   "expect": [
+    "abd-seo"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "write a content brief and keyword cluster plan",
+   "expect": [
+    "abd-seo"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "design tenant isolation for SaaS with row level security",
+   "expect": [
+    "abd-tenants"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "double entry ledger and inventory reservation design",
+   "expect": [
+    "abd-design"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "review my architecture, modular monolith vs microservices",
+   "expect": [
+    "abd-design"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "write a test plan and regression strategy for QA",
+   "expect": [
+    "abd-test"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "load test with k6 spike and soak",
+   "expect": [
+    "abd-test"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "build a landing page with gsap scroll animations",
+   "expect": [
+    "gsap-scrolltrigger",
+    "gsap-core"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "react animation with useGSAP hook",
+   "expect": [
+    "gsap-react"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "polish hover states and shadows to feel better",
+   "expect": [
+    "make-interfaces-feel-better",
+    "impeccable"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "design a new dashboard UI with good typography and color",
+   "expect": [
+    "impeccable",
+    "ui-ux-pro-max",
+    "frontend-design"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "write an implementation plan for a multi step feature",
+   "expect": [
+    "writing-plans"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "my test fails and the root cause is unknown",
+   "expect": [
+    "systematic-debugging"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "write the failing test first then implement red green refactor",
+   "expect": [
+    "tdd"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "e2e test my react native app with maestro",
+   "expect": [
+    "maestro-mobile-testing"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "verify everything passes before I say it is done",
+   "expect": [
+    "verification-before-completion"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "read this reddit thread and the youtube transcript",
+   "expect": [
+    "agent-reach"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "build a knowledge graph of this codebase",
+   "expect": [
+    "graphify"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "talk like caveman be brief",
+   "expect": [
+    "caveman"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "build an MCP server for an external API",
+   "expect": [
+    "mcp-builder"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "create a new skill and make sure it works",
+   "expect": [
+    "writing-skills",
+    "writing-for-agents"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "brainstorm requirements before building a feature",
+   "expect": [
+    "brainstorming",
+    "grill-me"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "grill me on this plan and stress test my decisions",
+   "expect": [
+    "grill-me"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "set up a git worktree for isolated feature work",
+   "expect": [
+    "using-git-worktrees"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "dispatch parallel agents for independent tasks",
+   "expect": [
+    "dispatching-parallel-agents"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "implementation is finished decide how to merge the branch",
+   "expect": [
+    "finishing-a-development-branch"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "intermittent flaky failure hard to reproduce",
+   "expect": [
+    "systematic-debugging",
+    "investigate-first",
+    "diagnosing-bugs"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "rewrite this so it does not sound AI generated",
+   "expect": [
+    "humanizer"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "my UI looks AI generated with purple gradients",
+   "expect": [
+    "unslop"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "generative art with p5.js flow fields",
+   "expect": [
+    "algorithmic-art"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "create a poster as png",
+   "expect": [
+    "canvas-design"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "apply a color and font theme to my artifact",
+   "expect": [
+    "theme-factory"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "test my local web app with playwright and take screenshots",
+   "expect": [
+    "webapp-testing"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "make an animated gif for slack",
+   "expect": [
+    "slack-gif-creator"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "build a claude artifact with react tailwind and shadcn",
+   "expect": [
+    "web-artifacts-builder"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "write an internal newsletter and status update",
+   "expect": [
+    "internal-comms"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "co-author a technical spec document with me",
+   "expect": [
+    "doc-coauthoring"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "refactor safely without changing behavior",
+   "expect": [
+    "safe-refactor"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "improve codebase architecture with deep modules",
+   "expect": [
+    "improve-codebase-architecture",
+    "codebase-design"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "get the latest docs for next.js app router",
+   "expect": [
+    "context7"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "build a domain model glossary and ADR",
+   "expect": [
+    "domain-modeling"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "write a git commit message",
+   "expect": [
+    "caveman-commit"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "hand off this session to another agent",
+   "expect": [
+    "handoff",
+    "claude-handoff"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "track technical debt register",
+   "expect": [
+    "tech-debt"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "ERP admin dashboard RTL arabic table print letterhead",
+   "expect": [
+    "erp-enterprise-standards"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "generate a wizard for steps only a human can do like setting up credentials",
+   "expect": [
+    "wizard"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "write a changelog from git history",
+   "expect": [
+    "changelog"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "أريد تدقيق السيو وسرعة الموقع",
+   "expect": [
+    "abd-seo"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "فحص أمني قبل النشر",
+   "expect": [
+    "abd-publish",
+    "security-audit"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "خطة اختبارات وجودة للنظام",
+   "expect": [
+    "abd-test"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "تصميم نظام محاسبي ERP",
+   "expect": [
+    "abd-design"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "عزل المستأجرين في نظام SaaS",
+   "expect": [
+    "abd-tenants"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "الاختبار فشل ولا أعرف السبب",
+   "expect": [
+    "systematic-debugging"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "اكتب رسالة commit",
+   "expect": [
+    "caveman-commit"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "حسّن واجهة المستخدم",
+   "expect": [
+    "impeccable",
+    "make-interfaces-feel-better",
+    "ui-ux-pro-max",
+    "frontend-design"
+   ]
+  },
+  {
+   "batch": "core",
+   "q": "اكتب خطة تنفيذ للميزة",
+   "expect": [
+    "writing-plans"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "is my site ready to launch? check secrets and auth",
+   "expect": [
+    "abd-publish",
+    "security-audit"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "speed up my pages and improve rankings on google",
+   "expect": [
+    "abd-seo"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "how do I isolate customer data per company in my multi tenant app",
+   "expect": [
+    "abd-tenants"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "design the accounting module with journal entries and fiscal period locks",
+   "expect": [
+    "abd-design"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "we need a QA plan with smoke and sanity gates",
+   "expect": [
+    "abd-test"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "the app crashes with an exception on startup",
+   "expect": [
+    "systematic-debugging"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "add animations to scroll sections",
+   "expect": [
+    "gsap-scrolltrigger"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "sequence several animations one after another",
+   "expect": [
+    "gsap-timeline"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "write a plan before touching code",
+   "expect": [
+    "writing-plans"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "I want to merge my feature branch",
+   "expect": [
+    "finishing-a-development-branch"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "check my design for accessibility and responsive layout",
+   "expect": [
+    "impeccable",
+    "ui-ux-pro-max",
+    "make-interfaces-feel-better"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "extract subtitles from a bilibili video",
+   "expect": [
+    "agent-reach"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "document the repo as a graph",
+   "expect": [
+    "graphify"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "make this paragraph sound less robotic",
+   "expect": [
+    "humanizer"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "pentest this endpoint",
+   "expect": [
+    "security-audit",
+    "abd-publish"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "use fewer tokens just answer",
+   "expect": [
+    "caveman"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "stress test my plan and ask me hard questions",
+   "expect": [
+    "grill-me"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "split independent work across parallel agents",
+   "expect": [
+    "dispatching-parallel-agents"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "I received review comments on my pull request",
+   "expect": [
+    "receiving-code-review"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "create an mcp server",
+   "expect": [
+    "mcp-builder"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "تدقيق أمني للتطبيق",
+   "expect": [
+    "abd-publish",
+    "security-audit"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "كيف أحسن ترتيب موقعي في جوجل",
+   "expect": [
+    "abd-seo"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "نظام متعدد الشركات وعزل البيانات",
+   "expect": [
+    "abd-tenants"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "اختبار تحمل وضغط للنظام",
+   "expect": [
+    "abd-test"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "تصميم قاعدة بيانات للحسابات والمخزون",
+   "expect": [
+    "abd-design"
+   ]
+  },
+  {
+   "batch": "heldout",
+   "q": "صلح لي الخطأ في الكود",
+   "expect": [
+    "systematic-debugging"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "prepare my new web app for production, security review needed",
+   "expect": [
+    "abd-publish",
+    "security-audit"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "my page takes 6 seconds to load on mobile",
+   "expect": [
+    "abd-seo"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "should I use a separate database per customer?",
+   "expect": [
+    "abd-tenants"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "model stock movements with FIFO costing",
+   "expect": [
+    "abd-design"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "what tests should we automate in CI?",
+   "expect": [
+    "abd-test"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "unexpected null reference error in checkout",
+   "expect": [
+    "systematic-debugging"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "make a smooth hero animation with gsap",
+   "expect": [
+    "gsap-core"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "split this large task into steps",
+   "expect": [
+    "writing-plans"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "tests are all green, wrap up the branch",
+   "expect": [
+    "finishing-a-development-branch",
+    "verification-before-completion"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "make buttons and cards feel polished",
+   "expect": [
+    "make-interfaces-feel-better",
+    "impeccable"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "pull the comments of a github issue and a twitter post",
+   "expect": [
+    "agent-reach"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "give me a short answer with no fluff",
+   "expect": [
+    "caveman"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "rewrite the intro, it feels written by ChatGPT",
+   "expect": [
+    "humanizer"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "turn this idea into a design doc with sections",
+   "expect": [
+    "doc-coauthoring",
+    "egm-draft"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "make a pdf poster artwork",
+   "expect": [
+    "canvas-design"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "hook up a playwright test for the login page",
+   "expect": [
+    "webapp-testing"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "list the pending technical debt",
+   "expect": [
+    "tech-debt"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "الموقع بطيء ولا يظهر في قوقل",
+   "expect": [
+    "abd-seo"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "افحص الكود قبل رفعه للسيرفر",
+   "expect": [
+    "abd-publish",
+    "security-audit"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "كيف أصمم نظام فواتير ومخزون؟",
+   "expect": [
+    "abd-design"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "اكتب خطة اختبار شاملة",
+   "expect": [
+    "abd-test"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "التطبيق يتعطل عند تسجيل الدخول",
+   "expect": [
+    "systematic-debugging"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "أضف حركات للصفحة عند التمرير",
+   "expect": [
+    "gsap-scrolltrigger"
+   ]
+  },
+  {
+   "batch": "fresh",
+   "q": "اكتب رسالة التزام للتعديلات",
+   "expect": [
+    "caveman-commit"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "run through a checklist before we deploy to the live server",
+   "expect": [
+    "abd-publish",
+    "security-audit"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "my site does not show up in search results",
+   "expect": [
+    "abd-seo"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "one codebase serving many client companies, how to keep their data separate",
+   "expect": [
+    "abd-tenants"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "how to structure double accounting entries and prevent editing posted documents",
+   "expect": [
+    "abd-design"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "pick the right kinds of tests for our API",
+   "expect": [
+    "abd-test"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "the function returns the wrong value only sometimes",
+   "expect": [
+    "systematic-debugging",
+    "investigate-first",
+    "diagnosing-bugs"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "animate elements in sequence with timing control",
+   "expect": [
+    "gsap-timeline"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "write a short summary commit for my changes",
+   "expect": [
+    "caveman-commit"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "check that the claims I made are verified before finishing",
+   "expect": [
+    "verification-before-completion",
+    "verify-and-stop"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "polish the micro interactions and border radius",
+   "expect": [
+    "make-interfaces-feel-better"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "grab the transcript of a youtube video",
+   "expect": [
+    "agent-reach"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "stop being so wordy",
+   "expect": [
+    "caveman"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "this text reads like a bot wrote it",
+   "expect": [
+    "humanizer"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "set up a fresh worktree so I can work on two branches",
+   "expect": [
+    "using-git-worktrees"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "teach claude a new reusable workflow as a skill",
+   "expect": [
+    "writing-skills"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "ما هي أفضل طريقة لاختبار الأداء تحت ضغط",
+   "expect": [
+    "abd-test"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "أريد تحسين ظهور متجري في جوجل",
+   "expect": [
+    "abd-seo"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "ابدأ بخطة قبل كتابة الكود",
+   "expect": [
+    "writing-plans"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "مشكلة في الكود لا أعرف سببها",
+   "expect": [
+    "systematic-debugging",
+    "investigate-first",
+    "diagnosing-bugs"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "هل المشروع آمن قبل رفعه؟",
+   "expect": [
+    "abd-publish",
+    "security-audit"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "design a landing page that does not look generic",
+   "expect": [
+    "design-taste-frontend",
+    "impeccable",
+    "unslop",
+    "frontend-design",
+    "hallmark"
+   ]
+  },
+  {
+   "batch": "unseen",
+   "q": "crawl and extract content from linkedin job posts",
+   "expect": [
+    "agent-reach"
+   ]
+  }
+ ],
+ "negatives": [
+  "what is 2 plus 2",
+  "hello",
+  "thanks",
+  "tell me a joke",
+  "what's the weather",
+  "ok",
+  "explain what a monad is",
+  "good morning",
+  "convert 5 km to miles"
+ ]
+}
