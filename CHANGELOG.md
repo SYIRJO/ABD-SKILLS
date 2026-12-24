@@ -2,6 +2,12 @@
 
 Version number lives in `VERSION`; `scripts/verify-skills.mjs` keeps the manifests and both `abd-helper` implementations in step with it.
 
+## 1.3.1
+
+### abd-test
+- Added full visual evidence capture (`screenshot: 'on'`, `trace: 'retain-on-failure'`, `video: 'retain-on-failure'`, full-page milestone attachments, interactive HTML report, and Markdown executive audit summary).
+- Added **Google Drive** archiving workflow storing each run's reports and evidence pack in a dated folder named `<ProjectName> - <YYYY-MM-DD>`, with clickable evidence links wired into both the `Summary` and `Test Cases & Results` tabs of the Google Sheets QA report.
+
 ## 1.3.0
 
 ### abd-test

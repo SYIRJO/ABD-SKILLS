@@ -1,6 +1,6 @@
-# Playwright E2E Test Agents & Google Sheets Reporting
+# Playwright E2E Test Agents, Visual Evidence & Google Drive/Sheets Reporting
 
-Run real, end-to-end (E2E) browser tests with **Playwright's three official Test Agents** (`playwright-test-planner`, `playwright-test-generator`, `playwright-test-healer`) without external workflow orchestrators (such as n8n), and publish structured test plans and execution results to **Google Sheets**.
+Run real, end-to-end (E2E) browser tests with **Playwright's three official Test Agents** (`playwright-test-planner`, `playwright-test-generator`, `playwright-test-healer`) without external workflow orchestrators (such as n8n), capture full visual test evidence (screenshots, traces, videos, HTML report), archive each run in **Google Drive** under the project name and test date, and log structured test plans and results in **Google Sheets**.
 
 ---
 
@@ -21,7 +21,7 @@ Playwright (`v1.56+`) ships native Test Agents initialized directly inside any p
 
 ---
 
-## 2. One-Time Project Setup
+## 2. One-Time Project Setup (with Visual Evidence Capture)
 
 1. Verify **Node.js 20+** (`node --version`) inside the target project directory.
 2. Initialize Playwright if absent:
@@ -30,17 +30,27 @@ Playwright (`v1.56+`) ships native Test Agents initialized directly inside any p
    npm install -D @playwright/test
    npx playwright install chromium
    ```
-3. Create `playwright.config.ts` (before initializing agents so the seed test lands in the right folder) with:
-   - `testDir: './tests'`
-   - `use.baseURL` set to the target app URL (or `process.env.BASE_URL`)
-   - JSON & HTML reporters enabled so results can be synced to Google Sheets:
-     ```ts
+3. Create `playwright.config.ts` (before initializing agents so the seed test lands in the right folder) with full evidence capture and structured reporters enabled:
+   ```ts
+   import { defineConfig } from '@playwright/test';
+
+   export default defineConfig({
+     testDir: './tests',
+     outputDir: 'reports/test-results',
+     use: {
+       baseURL: process.env.BASE_URL || 'http://localhost:3000',
+       screenshot: 'on',              // capture screenshot for every test
+       trace: 'retain-on-failure',    // interactive DOM + network + console trace (use 'on' for full audits)
+       video: 'retain-on-failure',    // browser video recording on failure (use 'on' for full audits)
+     },
      reporter: [
        ['list'],
-       ['html', { open: 'never' }],
+       ['html', { outputFolder: 'reports/playwright-report', open: 'never' }],
        ['json', { outputFile: 'reports/playwright-results.json' }],
-     ]
-     ```
+     ],
+   });
+   ```
+   For key milestone proof inside tests (e.g., before/after checkout or form submission), attach full-page screenshots via `await testInfo.attach('milestone-name', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' })`.
 4. Initialize the official Playwright agents for your client loop:
    ```bash
    npx playwright init-agents --loop=claude   # or: vscode, opencode, codex
@@ -61,7 +71,7 @@ Before running Planner, confirm only what is missing:
 ### Mandatory Safety Boundaries
 - **No destructive live actions:** On production/live sites, never place real orders, process payments, send real emails/SMS/messages, or delete real data.
 - **Never bypass bot protection:** Never attempt to solve or bypass CAPTCHAs, Turnstile, or anti-bot gates—stop and mark the scenario **`Blocked`**.
-- **Zero hardcoded secrets:** Keep credentials, tokens, and API keys strictly in environment variables (`process.env.*`), never in `specs/`, `tests/`, chat logs, or Google Sheets.
+- **Zero hardcoded secrets:** Keep credentials, tokens, and API keys strictly in environment variables (`process.env.*`), never in `specs/`, `tests/`, screenshots, traces, Drive uploads, or Google Sheets.
 
 ---
 
@@ -107,18 +117,40 @@ Run this step **only when a test fails**. First classify the failure:
 
 ---
 
-## 5. Google Sheets QA Report (Plan + Results Ledger)
+## 5. Visual Evidence Pack & Google Drive Archiving
 
-Store both the **required test cases** (from `specs/*.md`) and the **latest execution results** (from `reports/playwright-results.json` + triage/healer notes) in a structured Google Sheets workbook so stakeholders have a living QA record.
+Every verified run produces a self-contained evidence bundle so QA results are auditable—not just pass/fail text.
 
-### Standard 3-Tab Workbook Schema
+### Local Evidence Bundle Layout
+Package each run under `reports/evidence/<ProjectName>_<YYYY-MM-DD>/` (append `_<HH-mm>` if multiple runs happen on the same day):
+- `screenshots/` — per-scenario milestone & final/failure PNG screenshots
+- `videos/` — `.webm` browser recordings (at minimum for failures, or all tests on audit runs)
+- `traces/` — Playwright `.zip` trace files (openable via `npx playwright show-trace <file>`)
+- `playwright-report/` (or `playwright-report.zip`) — self-contained interactive HTML report
+- `playwright-results.json` — raw structured execution results
+- `QA-Report_<ProjectName>_<YYYY-MM-DD>.md` — concise executive summary documenting scope, pass/fail table, defects, healer edits, and artifact index
 
-#### Tab 1: `Summary`
-Single-row-per-run or KPI header block tracking:
-`Run ID` | `Date/Time` | `Project` | `Environment / Base URL` | `Branch / Commit` | `Total Planned` | `Passed` | `Healed & Passed` | `Failed (App Bug)` | `Blocked` | `Not Tested` | `Pass Rate %` | `Overall Verdict`
+### Storing Reports in Google Drive (Project Name + Test Date)
+Upload the evidence pack and link the Google Sheet inside a dedicated dated Google Drive folder:
 
-#### Tab 2: `Test Cases & Results`
-One row per planned scenario (Requirements Traceability Matrix + live status):
+- **Folder Naming Convention:** `<ProjectName> - <YYYY-MM-DD>` (e.g., `AcmeApp - 2026-05-10`; or `AcmeApp - 2026-05-10_14-30` for multiple runs on the same day).
+- **Spreadsheet Naming Convention:** `<ProjectName> — E2E QA Report (<YYYY-MM-DD>)` stored inside (or linked from) that Drive folder.
+- **Upload Channel (No n8n Required):**
+  1. **Preferred — `gdrive` CLI / skill or Google Drive MCP:** Create the `<ProjectName> - <YYYY-MM-DD>` folder (optionally under a parent `QA Reports` folder if the user specifies one), upload `screenshots/`, `videos/`, `traces/`, `playwright-report.zip`, `playwright-results.json`, and `QA-Report_<ProjectName>_<YYYY-MM-DD>.md`, and capture the shareable/direct Drive URLs to paste into the Google Sheet.
+  2. **Offline / Unauthenticated Fallback:** Keep the full bundle locally under `reports/evidence/<ProjectName>_<YYYY-MM-DD>/` and report the exact local paths.
+- **Privacy Guardrail:** Never set Google Drive folder permissions to public / "anyone with the link" unless the user explicitly instructs it. Never upload secrets, cookies, or unredacted sensitive PII.
+
+---
+
+## 6. Google Sheets QA Report (Plan + Results + Evidence Ledger)
+
+Store the **required test cases** (`specs/*.md`), **latest execution results** (`reports/playwright-results.json`), and **Google Drive evidence links** in a structured 3-tab Google Sheets workbook:
+
+### Tab 1: `Summary`
+`Run ID` | `Date/Time` | `Project` | `Environment / Base URL` | `Branch / Commit` | `Total Planned` | `Passed` | `Healed & Passed` | `Failed (App Bug)` | `Blocked` | `Not Tested` | `Pass Rate %` | `Drive Evidence Folder` | `Overall Verdict`
+
+### Tab 2: `Test Cases & Results`
+One row per planned scenario (Requirements Traceability Matrix + live status + visual proof):
 
 | Column | Purpose |
 |---|---|
@@ -133,42 +165,32 @@ One row per planned scenario (Requirements Traceability Matrix + live status):
 | `Status` | `Passed` · `Healed & Passed` · `Failed` · `Blocked` · `Not Tested` |
 | `Spec File` | Relative path (e.g., `tests/auth/login.spec.ts`) |
 | `Healer Action` | `None` or exact selector/wait change made by healer |
+| `Evidence Link (Screenshot / Video / Trace)` | Google Drive URL (or local path) to screenshot, video, or trace |
 | `Duration (ms)` | Execution time from Playwright JSON report |
 | `Executed At` | ISO timestamp of the latest verified run |
 
-#### Tab 3: `Defects & Untested`
-Tracks every application bug and uncovered scope so nothing is hidden:
-`Bug / Gap ID` | `Test ID` | `Category` (`App Bug` / `Blocked` / `Untested Scope`) | `Severity` | `Priority` | `Steps to Reproduce` | `Expected` | `Actual` | `Evidence / Trace Path` | `Owner / Next Action`
+### Tab 3: `Defects & Untested`
+`Bug / Gap ID` | `Test ID` | `Category` (`App Bug` / `Blocked` / `Untested Scope`) | `Severity` | `Priority` | `Steps to Reproduce` | `Expected` | `Actual` | `Evidence / Trace Link` | `Owner / Next Action`
 
 ### Syncing Results to Google Sheets (No n8n Required)
-
-Choose the cleanest available channel in the environment:
-
-1. **Direct Agent CLI / Plugin (`gsheets` skill or Google Sheets MCP — Preferred):**
-   - If the user provides an existing spreadsheet URL/ID, append or update the three tabs (`Summary`, `Test Cases & Results`, `Defects & Untested`).
-   - If no spreadsheet exists yet, create a new spreadsheet named `<Project> — E2E QA Report`, populate the three tabs with header formatting, and return the link.
-   - **Safety rules:** Never clear or delete existing sheets/rows without explicit user confirmation; never share the spreadsheet publicly or broadly unless explicitly asked; never write credentials or PII into cells.
-2. **CSV Export + Import Fallback (Always Available):**
-   - Generate UTF-8 (with BOM for Arabic/Unicode compatibility) CSV files in `reports/sheets/`:
-     - `reports/sheets/summary.csv`
-     - `reports/sheets/test-cases-results.csv`
-     - `reports/sheets/defects-untested.csv`
-   - Import directly via `gsheets` CLI, Google Sheets UI, or a lightweight CI script using the Google Sheets API (`googleapis` with a Service Account stored in CI secrets).
+1. **Preferred — `gsheets` CLI / skill or Google Sheets MCP:** Create `<ProjectName> — E2E QA Report (<YYYY-MM-DD>)` (or update the user's existing spreadsheet ID) with the three tabs, link the Google Drive evidence folder and per-test artifact URLs, and return the link. Never clear/delete existing tabs or share publicly without explicit user approval.
+2. **CSV Fallback (Always Available):** Export UTF-8 (with BOM for Arabic/Unicode compatibility) CSV files into `reports/evidence/<ProjectName>_<YYYY-MM-DD>/sheets/` (`summary.csv`, `test-cases-results.csv`, `defects-untested.csv`) for direct import or CI upload via Google Sheets API.
 
 ---
 
-## 6. Honest Delivery Report Contract
+## 7. Honest Delivery Report Contract
 
-Every Playwright E2E run ends with a concise, evidence-backed summary (in the user's language) plus the Google Sheets link (or exported CSV paths if Sheets auth was unavailable):
+Every Playwright E2E run ends with a concise, evidence-backed summary (in the user's language):
 
 | Test | Status | Note |
 |---|---|---|
 | `<scenario>` | `Passed` / `Healed & Passed` / `Failed` / `Blocked` / `Not Tested` | One-sentence factual outcome |
 
 Follow the table with:
-1. **Google Sheet Link** (or local `reports/sheets/*.csv` paths if offline/unauthenticated).
-2. **Bugs Found in the App** (steps, expected, actual).
-3. **Healer Changes** (exact selector/wait repairs made and verified).
-4. **Not Tested / Blocked Scope** (explicitly listed—never hidden).
+1. **Google Drive Evidence Folder Link** (`<ProjectName> - <YYYY-MM-DD>`) — containing screenshots, HTML report, traces, videos, and summary (or local `reports/evidence/...` path if offline).
+2. **Google Sheet Link** (`<ProjectName> — E2E QA Report (<YYYY-MM-DD>)`) — or exported CSV paths if offline.
+3. **Bugs Found in the App** (steps, expected, actual, plus screenshot/trace link).
+4. **Healer Changes** (exact selector/wait repairs made and verified).
+5. **Not Tested / Blocked Scope** (explicitly listed—never hidden).
 
 **Hard Truth Rule:** Mark a test `Passed` **only** if you observed it pass in the final `npx playwright test` run. Passing E2E tests prove only the covered flows—never claim the entire application is bug-free.
