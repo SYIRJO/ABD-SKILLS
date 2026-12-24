@@ -1,6 +1,6 @@
 ---
 name: abd-test
-description: "Complete Software Testing, QA Strategy, and Test Automation engineering playbook covering the 4-Dimensional Testing Framework (Objective, Method, Visibility, SDLC Phase), Practical CI/CD Testing Pyramid (Unit, Integration/API, Cross-Browser E2E), Security Testing (OWASP WSTG, ZAP, Burp Suite, CodeQL), Performance Engineering (Load, Stress, Spike, Endurance, Volume with k6/Locust/JMeter), Black-Box & White-Box test design (BVA, Equivalence Partitioning, Decision Tables, State Transitions, Branch/Loop coverage), Accessibility (axe-core/WCAG), and Bug Triage/Governance. Use whenever the user mentions ABD-TEST, testing strategy, test plan, QA checklist, writing tests for AI-generated or human code, bug triage, smoke/sanity/regression gates, or CI test automation."
+description: "Complete Software Testing, QA Strategy, and Test Automation engineering playbook covering the 4-Dimensional Testing Framework, Practical CI/CD Testing Pyramid (Unit, Integration/API, Cross-Browser E2E), Playwright Official E2E Test Agents (Planner, Generator, Healer) with Google Sheets QA reporting, Security Testing (OWASP WSTG, ZAP, Burp, CodeQL), Performance Engineering (k6/Locust/JMeter), Black-Box & White-Box test design (EP, BVA, State, Branch), Accessibility (axe-core/WCAG), and Bug Triage/Governance. Use whenever the user mentions ABD-TEST, testing strategy, test plan, Playwright agents, E2E test automation, QA Google Sheets report, QA checklist, writing tests for AI-generated or human code, bug triage, or CI test automation."
 ---
 
 # ABD-TEST
@@ -18,6 +18,7 @@ Select the mode matching the request (or combine `strategy` + `automate` for new
 | **`strategy`** | Writing a Test Plan, Risk Matrix, Entry/Exit Criteria, or picking test types across SDLC/STLC phases | Inline framework below + [qa-governance-metrics-and-triage.md](references/qa-governance-metrics-and-triage.md) |
 | **`design`** | Designing concrete test cases to catch edge-case bugs without redundant bloat (EP, BVA, State, Branch) | [test-design-and-techniques.md](references/test-design-and-techniques.md) |
 | **`automate`** | Picking & wiring Unit, Integration/API, Cross-Browser E2E, Mobile, or Accessibility tests into CI/CD | [automation-pyramid-and-tools.md](references/automation-pyramid-and-tools.md) |
+| **`e2e-agents`** | Running real Playwright E2E tests via official **Planner -> Generator -> Guarded Healer** agents (no n8n) and publishing test plans & results to **Google Sheets** | [playwright-e2e-agents-and-reporting.md](references/playwright-e2e-agents-and-reporting.md) |
 | **`perf`** | Stepped Load (`k6` stages), Stress, Spike, Endurance/Soak, Volume & 5-step bottleneck isolation (`Load test -> Measure -> Locate -> Plan -> Retest`) | [automation-pyramid-and-tools.md](references/automation-pyramid-and-tools.md) |
 | **`security`** | Adversarial testing (AuthN/Z, IDOR, SQLi, Session, Business Logic via OWASP WSTG, ZAP, Burp, CodeQL); pair with **`ABD-PUBLISH`** before release | [automation-pyramid-and-tools.md](references/automation-pyramid-and-tools.md) |
 | **`triage`** | Severity vs Priority classification, Bug Lifecycle, Smoke/Sanity/Regression, and Root Cause Analysis (`5 Whys`) | [qa-governance-metrics-and-triage.md](references/qa-governance-metrics-and-triage.md) |
@@ -61,5 +62,5 @@ Classify every QA activity across four axes so no dimension of quality is forgot
 When auditing or planning testing for a feature or repo:
 1. Define **Risk & Test Plan**: List high-risk modules, Entry/Exit criteria, and **RTM** (Requirements → Test IDs).
 2. Derive minimal high-yield test cases using **Equivalence Partitioning + Boundary Value Analysis** ([test-design-and-techniques.md](references/test-design-and-techniques.md))—plus negative auth/concurrency checks for money/stock/auth boundaries.
-3. Enforce **Automation Discipline**: Wide unit base → targeted real-DB integration (`Testcontainers`/isolated test DB, never live prod) → narrow critical-path E2E (`Playwright`) → automated regression in CI.
+3. Enforce **Automation Discipline**: Wide unit base → targeted real-DB integration (`Testcontainers`/isolated test DB, never live prod) → narrow critical-path E2E (`Playwright` via **`e2e-agents`**: Planner → Generator → Guarded Healer + Google Sheets QA Report) → automated regression in CI.
 4. Track **Bug Lifecycle** (`Severity` = blast radius vs `Priority` = fix urgency) and run **5 Whys** RCA on any escaped production defect so a regression test locks it out permanently.

@@ -2,6 +2,12 @@
 
 Version number lives in `VERSION`; `scripts/verify-skills.mjs` keeps the manifests and both `abd-helper` implementations in step with it.
 
+## 1.3.0
+
+### abd-test
+- New `e2e-agents` mode and reference `references/playwright-e2e-agents-and-reporting.md` integrating Playwright's three official Test Agents (`playwright-test-planner`, `playwright-test-generator`, `playwright-test-healer`) without n8n, complete with human plan approval gates, strict healer guardrails (backup + diff verification, no weakened assertions or `test.fixme`), and safety boundaries.
+- Added standardized 3-tab **Google Sheets QA Report** workflow (`Summary`, `Test Cases & Results`, `Defects & Untested`) synced via `gsheets` CLI / Google Sheets MCP or UTF-8 BOM CSV fallback.
+
 ## 1.2.0
 
 ### abd-helper
