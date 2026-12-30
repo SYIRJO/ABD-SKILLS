@@ -21,6 +21,7 @@ Select the mode matching the request (or combine `strategy` + `automate` for new
 | **`e2e-agents`** | Running real Playwright E2E tests via official **Planner -> Generator -> Guarded Healer** agents (no n8n), archiving visual evidence (screenshots, traces, videos, HTML report) in **Google Drive** (`<Project> - <YYYY-MM-DD>`), and publishing results to **Google Sheets** | [playwright-e2e-agents-and-reporting.md](references/playwright-e2e-agents-and-reporting.md) |
 | **`perf`** | Stepped Load (`k6` stages), Stress, Spike, Endurance/Soak, Volume & 5-step bottleneck isolation (`Load test -> Measure -> Locate -> Plan -> Retest`) | [automation-pyramid-and-tools.md](references/automation-pyramid-and-tools.md) |
 | **`security`** | Adversarial testing (AuthN/Z, IDOR, SQLi, Session, Business Logic via OWASP WSTG, ZAP, Burp, CodeQL); pair with **`ABD-PUBLISH`** before release | [automation-pyramid-and-tools.md](references/automation-pyramid-and-tools.md) |
+| **`invariants`** | Testing money, stock, approval and offline-sync rules across **every** write path (web, API, device, import, reversal); run before any ERP/POS/finance release | [06-business-logic-invariants.md](../abd-publish/checks/06-business-logic-invariants.md) |
 | **`triage`** | Severity vs Priority classification, Bug Lifecycle, Smoke/Sanity/Regression, and Root Cause Analysis (`5 Whys`) | [qa-governance-metrics-and-triage.md](references/qa-governance-metrics-and-triage.md) |
 
 ---
